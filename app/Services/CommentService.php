@@ -36,9 +36,10 @@ class CommentService
             throw CommentException::commentDisabled();
        }
          $comment = DB::transaction(function() use ($dto){
-           $comment = $this->createCommentAction->execute($dto);
-           $isMentionedSynced = $this->syncMentioned->execute($comment);
-           $this->clearCache->clearPostCaches($comment->post);
+            $comment = $this->createCommentAction->execute($dto);
+            $isMentionedSynced = $this->syncMentioned->execute($comment);
+            $this->clearCache->clearPostCaches($comment->post);
+            $this->clearCache->clearUserActivitiesCaches($comment->user);
             
             Comment::whereKey( $comment->parent_id)->increment('replies_count');
 
@@ -89,6 +90,7 @@ class CommentService
                 ->increment('replies_count');
 
             $this->clearCache->clearPostCaches($parent->post);
+            $this->clearCache->clearUserActivitiesCaches($reply->user);
 
             DB::afterCommit(function () use ($parent, $reply, $hasMentions) {
 
@@ -118,6 +120,7 @@ class CommentService
       try{
        $this->updateCommentAction->update($comment,$dto);
        $this->clearCache->clearPostCaches($comment->post);
+       $this->clearCache->clearUserActivitiesCaches($comment->user);
        $hasMentions = $this->syncMentioned->execute($comment);
          if ($hasMentions) {
                     event(new MentionedUserEvent($comment));
@@ -133,6 +136,7 @@ class CommentService
        try{
        $comment->delete();
        $this->clearCache->clearPostCaches($comment->post);
+       $this->clearCache->clearUserActivitiesCaches($comment->user);
        Comment::whereKey($comment->parent_id)->decrement('replies_count');
        $this->deleteCommentNotificationAction->execute($comment);
       if($comment->mentions()->exists()){

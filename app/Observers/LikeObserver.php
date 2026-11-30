@@ -6,6 +6,7 @@ use App\Events\PostLikedEvent;
 use App\Models\Like;
 use App\Models\User;
 use App\Notifications\LikesNotification;
+use App\Services\ClearCacheService;
 use Illuminate\Notifications\DatabaseNotification;
 
 
@@ -17,6 +18,7 @@ class LikeObserver
     public function created(Like $like): void
     {
       $like->load(['user','post.user']);
+      app(ClearCacheService::class)->clearUserActivitiesCaches($like->user);
       event(new PostLikedEvent($like));
     }
 
@@ -27,6 +29,7 @@ public function deleted(Like $like): void
   $like->load(['user','post']);
   $post = $like->post;
   $liker = $like->user;
+    app(ClearCacheService::class)->clearUserActivitiesCaches($liker);
     // Auto delete like notification for admin and poster
     $notifiableIds = User::where('is_admin', true)
         ->pluck('id')

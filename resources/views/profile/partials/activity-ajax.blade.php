@@ -17,12 +17,12 @@
                 @php
                     /** @var \App\Enums\UserActivityType $type */
                     $type = $entry['type'];
-                    $anchor = $type->anchor();
-                    $url = route('single.post', $entry['slug']) . $type->anchor($entry['comment_id'] ?? null);
-                    $title = $type === UserActivityType::Posted ? $entry['title'] : $entry['post_title'];
+                    $title = $entry['title'];
+                    $url = $entry['url'] ?? null;
+                    $tag = $url ? 'a' : 'div';
                 @endphp
 
-                <a href="{{ $url }}"
+                <{{ $tag }} @if ($url) href="{{ $url }}" @endif
                     class="group flex items-center gap-4 rounded-xl border border-border bg-card p-3 transition-colors hover:border-primary/40">
                     <span
                         class="flex h-12 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-secondary">
@@ -30,7 +30,7 @@
                             <img src="{{ $entry['image_url'] }}" alt="" loading="lazy"
                                 class="h-full w-full object-cover">
                         @else
-                            <i class="far fa-file text-muted-foreground" aria-hidden="true"></i>
+                            <i class="{{ $type->icon() }} text-muted-foreground" aria-hidden="true"></i>
                         @endif
                     </span>
 
@@ -45,9 +45,11 @@
                         </span>
                     </span>
 
-                    <i class="fas fa-arrow-up-right-from-square text-[10px] text-muted-foreground"
-                        aria-hidden="true"></i>
-                </a>
+                    @if ($url)
+                        <i class="fas fa-arrow-up-right-from-square text-[10px] text-muted-foreground"
+                            aria-hidden="true"></i>
+                    @endif
+                </{{ $tag }}>
             @endforeach
         </div>
     </div>

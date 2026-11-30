@@ -5,7 +5,7 @@
         @include('comments.partials.comment_info', ['comment' => $comment])
 
         <div class="mt-1">
-          <p id="comment-{{ $comment->id }}"
+          <p id="comment-{{ $comment->uuid }}"
             class="comment-content whitespace-pre-line break-words px-1 text-sm leading-relaxed text-muted-foreground">
             {!! render_mentions($comment->content) !!}
           </p>

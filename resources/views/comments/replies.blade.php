@@ -3,7 +3,7 @@
     @include('comments.partials.reply_info', ['reply' => $reply])
 
     <div class="mt-1">
-      <p id="comment-{{ $reply->id }}"
+      <p id="comment-{{ $reply->uuid }}"
         class="comment-content whitespace-pre-line break-words px-1 text-sm leading-relaxed text-muted-foreground">
         {!! render_mentions($reply->content) !!}
       </p>

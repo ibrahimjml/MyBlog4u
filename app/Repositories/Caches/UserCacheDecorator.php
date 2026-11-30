@@ -2,9 +2,9 @@
 
 namespace App\Repositories\Caches;
 
-use App\Enums\UserActivityType;
 use App\DTOs\User\FollowingListDTO;
 use App\DTOs\User\ProfileHomeDTO;
+use App\DTOs\User\UserActivityDTO;
 use App\Repositories\Interfaces\UserInterface;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -28,23 +28,17 @@ class UserCacheDecorator implements UserInterface
         return Cache::tags(['users_profile_posts', "profile_home:{$user->id}"])->remember($key, now()->addDay(),fn () => $this->repo->getPaginatedArticles($user, $dto));
     }
 
-      public function getUserActivities(
-        User $user,
-        ?UserActivityType $type,
-        int $perPage,
-        int $page
-    ): LengthAwarePaginator {
+      public function getUserActivities(User $user, UserActivityDTO $dto): LengthAwarePaginator
+    {
         $key = sprintf(
-            'user_activities:user:%d:type:%s:page:%d:perpage:%d',
+            'user_activities:user:%d:%s',
             $user->id,
-            $type?->value ?? 'all',
-            $page,
-            $perPage
+            $dto->cacheKey()
         );
 
         return Cache::tags(['user_activities', "user_activities:{$user->id}"])
             ->remember($key, now()->endOfDay(), fn () =>
-                $this->repo->getUserActivities($user, $type, $perPage, $page)
+                $this->repo->getUserActivities($user, $dto)
             );
     }
     public function getAllPosts(User $user, Fluent $sort, int $perPage, int $page): LengthAwarePaginator

@@ -2,16 +2,22 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Comment extends Model
 {
-    use HasFactory;
+    use HasFactory, HasUuids;
 
     protected $fillable =[
      'user_id','post_id','parent_id','content','replies_count'
     ];
+    
+    public function uniqueIds(): array
+    {
+        return ['uuid'];
+    }
 
     public function post(){
       return $this->belongsTo(Post::class)->published();

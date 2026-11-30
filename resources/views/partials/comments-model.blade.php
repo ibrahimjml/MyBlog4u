@@ -40,13 +40,15 @@
   @if($post->allow_comments)
     <script>
       document.addEventListener('DOMContentLoaded', () => {
-        const opencommentModel = document.getElementById('openModel');
-        const closeModel = document.getElementById('closeModel');
+        const openButton = document.getElementById('openModel');
+        const closeButton = document.getElementById('closeModel');
         const commentModel = document.getElementById('commentModel');
         const bgmodel = document.getElementById('bgmodel');
         const overlay = document.getElementById('commentModelOverlay');
 
         if (!commentModel || !bgmodel) return;
+
+        let highlightTimer = null;
 
         const openDrawer = () => {
           document.body.classList.add('no-scroll');
@@ -75,47 +77,8 @@
           }, 300);
         };
 
-        if (opencommentModel) {
-          opencommentModel.addEventListener('click', openDrawer);
-        }
-
-        if (closeModel) {
-          closeModel.addEventListener('click', closeDrawer);
-        }
-
-        if (overlay) {
-          overlay.addEventListener('click', closeDrawer);
-        }
-
-        document.addEventListener('keydown', event => {
-          if (event.key === 'Escape' && !bgmodel.classList.contains('hidden')) {
-            closeDrawer();
-          }
-        });
-      });
-    </script>
-  @endif
-
-  <script>
-    window.addEventListener('open-comment-modal', function() {
-      const bgmodel = document.getElementById('bgmodel');
-      const commentModel = document.getElementById('commentModel');
-
-      if (!bgmodel || !commentModel) return;
-
-      document.body.classList.add('no-scroll');
-
-      bgmodel.classList.remove('hidden');
-      requestAnimationFrame(() => {
-        bgmodel.classList.add('opacity-100');
-        bgmodel.classList.remove('opacity-0');
-
-        commentModel.classList.remove('translate-x-full');
-        commentModel.classList.add('translate-x-0');
-
-        const hash = window.location.hash;
-        setTimeout(() => {
-          if (!hash) return;
+        const revealComment = (hash) => {
+          if (!hash || !hash.startsWith('#comment-')) return;
 
           const target = document.querySelector(hash);
           if (!target) return;
@@ -130,17 +93,57 @@
           }
 
           target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          target.classList.add('highlight');
-          setTimeout(() => target.classList.remove('highlight'), 2000);
-        }, 500);
-      });
-    });
 
-    document.addEventListener('DOMContentLoaded', () => {
-      if (sessionStorage.getItem('showCommentModal') === 'true') {
-        window.dispatchEvent(new CustomEvent('open-comment-modal'));
-        sessionStorage.removeItem('showCommentModal');
-      }
-    });
-  </script>
+          clearTimeout(highlightTimer);
+          target.classList.add('highlight');
+          highlightTimer = setTimeout(() => target.classList.remove('highlight'), 1000);
+        };
+
+        const openCommentModal = (hash = window.location.hash) => {
+          openDrawer();
+
+          if (hash) {
+            setTimeout(() => revealComment(hash), 1000);
+          }
+        };
+
+        if (openButton) {
+          openButton.addEventListener('click', () => openCommentModal(''));
+        }
+
+        if (closeButton) {
+          closeButton.addEventListener('click', closeDrawer);
+        }
+
+        if (overlay) {
+          overlay.addEventListener('click', closeDrawer);
+        }
+
+        document.addEventListener('keydown', event => {
+          if (event.key === 'Escape' && !bgmodel.classList.contains('hidden')) {
+            closeDrawer();
+          }
+        });
+
+        window.addEventListener('open-comment-modal', event => {
+          openCommentModal(event.detail?.hash ?? window.location.hash);
+        });
+
+        window.addEventListener('hashchange', () => {
+          const hash = window.location.hash;
+
+          if (hash.startsWith('#comment-')) {
+            openCommentModal(hash);
+          }
+        });
+
+        if (window.location.hash.startsWith('#comment-')) {
+          openCommentModal();
+        } else if (sessionStorage.getItem('showCommentModal') === 'true') {
+          sessionStorage.removeItem('showCommentModal');
+          openCommentModal();
+        }
+      });
+    </script>
+  @endif
 @endpush

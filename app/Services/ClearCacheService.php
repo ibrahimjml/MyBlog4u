@@ -72,6 +72,12 @@ class ClearCacheService
   public function clearUserConnectionsCaches(User $user): void
   {
      Cache::tags(["user_connections:{$user->id}"])->flush();
+     $this->clearUserActivitiesCaches($user);
+  }
+
+  public function clearUserActivitiesCaches(User $user): void
+  {
+     Cache::tags(["user_activities:{$user->id}"])->flush();
   }
 
   public function clearPublicContentCaches()

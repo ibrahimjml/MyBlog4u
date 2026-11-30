@@ -42,13 +42,13 @@
             </div>
         @endif
         <x-load-more button-id="load-more-activities"
-                          container="activities-load" 
-                          :route="route('profile.activity',$user->username)"
-                          page-name="activity_page" 
-                          :current-page="$activities->currentPage()" 
-                          :has-more="$activities->hasMorePages()"
-                          button-text="Load More Activities" 
-                          />
+                     container="activities-load" 
+                     :route="route('profile.activity',$user->username)"
+                     page-name="activity_page" 
+                     :current-page="$activities->currentPage()" 
+                     :has-more="$activities->hasMorePages()"
+                     button-text="Load More Activities" 
+            />
     </div>
 
     <x-profile.sidebar :user="$user" :socials="$userSocials"/>

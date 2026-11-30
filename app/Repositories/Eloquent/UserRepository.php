@@ -2,13 +2,11 @@
 
 namespace App\Repositories\Eloquent;
 
-use App\Enums\UserActivityType;
 use App\DTOs\User\FollowingListDTO;
 use App\DTOs\User\ProfileHomeDTO;
+use App\DTOs\User\UserActivityDTO;
+use App\Queries\UserActivityQuery;
 use App\Models\User;
-use App\Models\Post;
-use App\Models\Comment;
-use Carbon\Carbon;
 use App\Repositories\Interfaces\UserInterface;
 use Illuminate\Support\Collection;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -17,6 +15,8 @@ use Illuminate\Support\Fluent;
 
 class UserRepository implements UserInterface
 {
+   public function __construct(private readonly UserActivityQuery $activityQuery) {}
+
    public function getBySearch( $dto, int $limit): Collection 
     {
         return User::query()
@@ -44,74 +44,35 @@ class UserRepository implements UserInterface
                ->appends($dto->query());
     }
 
-    public function getUserActivities(
-        User $user,
-        ?UserActivityType $type,
-        int $perPage,
-        int $page
-    ): LengthAwarePaginator {
+    public function getUserActivities(User $user, UserActivityDTO $dto): LengthAwarePaginator
+    {
+        $activities = collect()
+            ->concat($this->activityQuery->getActivityPosts($user, $dto))
+            ->concat($this->activityQuery->getActivityComments($user, $dto))
+            ->concat($this->activityQuery->getActivityMentions($user, $dto))
+            ->concat($this->activityQuery->getActivityLikes($user, $dto))
+            ->concat($this->activityQuery->getActivityFollows($user, $dto));
 
-        $posts = collect();
-
-        if ($type === null || $type === UserActivityType::Posted) {
-            $posts = Post::query()
-                ->published()
-                ->where('user_id', $user->getKey())
-                ->select('id', 'title', 'slug', 'image_path', 'created_at', 'updated_at')
-                ->get()
-                ->map(fn (Post $post) => [
-                    'type'      => UserActivityType::Posted,
-                    'title'     => $post->title,
-                    'slug'      => $post->slug,
-                    'image_url' => $post->image_url,
-                    'date'      => $post->created_at,
-                ]);
-        }
-
-        $comments = collect();
-
-        if ($type === null || $type === UserActivityType::Commented || $type === UserActivityType::Replied) {
-            $comments = Comment::query()
-                ->where('user_id', $user->getKey())
-                ->whereHas('post')
-                ->with('post:id,slug,title,image_path')
-                ->select('id', 'created_at', 'parent_id', 'post_id')
-                ->when($type === UserActivityType::Commented, fn ($q) => $q->whereNull('parent_id'))
-                ->when($type === UserActivityType::Replied,   fn ($q) => $q->whereNotNull('parent_id'))
-                ->get()
-                ->filter(fn (Comment $comment) => $comment->post !== null)
-                ->map(fn (Comment $comment) => [
-                    'type'       => $comment->parent_id
-                        ? UserActivityType::Replied
-                        : UserActivityType::Commented,
-                    'comment_id' => $comment->id,
-                    'slug'       => $comment->post->slug,
-                    'post_title' => $comment->post->title,
-                    'image_url'  => $comment->post->image_url,
-                    'date'       => $comment->created_at,
-                ]);
-        }
-
-        $all = $posts->concat($comments)
+        $sorted = $activities
             ->sortByDesc(fn (array $activity) => $activity['date']->getTimestamp())
             ->values();
 
-        $total  = $all->count();
-        $offset = max(0, ($page - 1) * $perPage);
-        $items  = $all->slice($offset, $perPage)->values();
+        $total  = $sorted->count();
+        $offset = max(0, ($dto->page - 1) * $dto->perPage);
+        $items  = $sorted->slice($offset, $dto->perPage)->values();
 
         $grouped = $items->groupBy(
-        fn (array $activity) => Carbon::parse($activity['date'])->format('M j Y')
-       );
+            fn (array $activity) => $activity['date']->format('M j Y')
+        );
 
         return new Paginator(
             $grouped,
             $total,
-            $perPage,
-            $page,
+            $dto->perPage,
+            $dto->page,
             [
                 'path'     => request()->url(),
-                'query'    => request()->query(),
+                'query'    => $dto->query(),
                 'pageName' => 'activity_page',
             ]
         );
