@@ -3,6 +3,7 @@
 namespace App\Actions;
 
 use App\Models\User;
+use App\Services\ClearCacheService;
 
 class RejectFollowRequestAction
 {
@@ -10,6 +11,11 @@ class RejectFollowRequestAction
     public function execute(User $authUser, User $follower): void
     {
       $authUser->pendingFollowers()->detach($follower->id);
+
+      $cache = app(ClearCacheService::class);
+      $cache->clearUserConnectionsCaches($authUser);
+      $cache->clearUserConnectionsCaches($follower);
+
       $this->deleteFollowRequestNotificationAction->execute($authUser,$follower);
     }
 }

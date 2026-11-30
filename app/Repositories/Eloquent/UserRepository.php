@@ -3,6 +3,7 @@
 namespace App\Repositories\Eloquent;
 
 use App\Enums\UserActivityType;
+use App\DTOs\User\FollowingListDTO;
 use App\DTOs\User\ProfileHomeDTO;
 use App\Models\User;
 use App\Models\Post;
@@ -124,5 +125,16 @@ class UserRepository implements UserInterface
              ->DashboardFilter($sort)
              ->paginate($perPage,['*'],'my_posts',$page)
              ->withQueryString();
+    }
+
+    public function getPaginatedConnections(User $user, FollowingListDTO $dto): LengthAwarePaginator
+    {
+        return $user->{$dto->tab->relation()}()
+            ->notBlocked()
+            ->when(filled($dto->search), fn ($query) => $query->search($dto->search))
+            ->withCardCounts()
+            ->latest('followers.created_at')
+            ->paginate($dto->perPage, ['*'], 'page', $dto->page)
+            ->appends($dto->query());
     }
 }

@@ -25,18 +25,9 @@ use App\Http\Controllers\User\QrcodeController;
 use App\Http\Controllers\User\SessionsSettingController;
 use App\Http\Controllers\User\TrustedDeviceController;
 use App\Http\Controllers\User\TwoFactorSettingController;
+use App\Http\Controllers\User\UserFollowingController;
 use Illuminate\Support\Facades\Route;
 
-/*
-|--------------------------------------------------------------------------
-| Web Routes
-|--------------------------------------------------------------------------
-|
-| Here is where you can register web routes for your application. These
-| routes are loaded by the RouteServiceProvider and all of them will
-| be assigned to the "web" middleware group. Make something great!
-|
-*/
 // HOME
 Route::get('/', HomeController::class)->name('home');
 // sitemap
@@ -94,57 +85,66 @@ Route::controller(ProfileController::class)
         Route::get('/about', 'aboutme')->name('aboutme');
 
     });
+// profile connections (following / followers)
+Route::controller(UserFollowingController::class)
+    ->prefix('/@{user:username}')
+    ->name('profile.')
+    ->group(function () {
+        Route::get('following', 'following')->name('following');
+        Route::get('followers', 'followers')->name('followers');
+});
 // settings
 Route::prefix('settings')
     ->middleware('password.confirm')
     ->group(function () {
 
-        Route::controller(InfoSettingController::class)
-            ->group(function () {
-                Route::get('info', 'profile_info')->name('info');
-                Route::put('info', 'update_info')->name('update.info');
-                Route::delete('delete/avatar', 'delete_avatar')->name('avatar.destroy');
-                Route::delete('delete/cover', 'delete_cover')->name('cover.destroy');
-                Route::delete('delete/custom-link/{id}', 'destroy_link')->name('destroy.customlink');
-            });
+Route::controller(InfoSettingController::class)
+    ->group(function () {
+        Route::get('info', 'profile_info')->name('info');
+        Route::put('info', 'update_info')->name('update.info');
+        Route::delete('delete/avatar', 'delete_avatar')->name('avatar.destroy');
+        Route::delete('delete/cover', 'delete_cover')->name('cover.destroy');
+        Route::delete('delete/custom-link/{id}', 'destroy_link')->name('destroy.customlink');
+});
 
-        Route::controller(AccountSettingController::class)
-            ->group(function () {
-                Route::get('account', 'profile_account')->name('account');
-                Route::put('account', 'update_account')->name('update.account');
-                Route::delete('account-delete', 'deleteaccount')->name('account.delete');
-            });
+Route::controller(AccountSettingController::class)
+    ->group(function () {
+        Route::get('account', 'profile_account')->name('account');
+        Route::put('account', 'update_account')->name('update.account');
+        Route::delete('account-delete', 'deleteaccount')->name('account.delete');
+});
 
-        Route::controller(PrivacySettingController::class)
-            ->group(function () {
-                Route::get('privacy', 'account_privacy')->name('account.privacy');
-                Route::post('privacy', 'profile_visibility')->name('profile.visibility');
-            });
+Route::controller(PrivacySettingController::class)
+    ->group(function () {
+        Route::get('privacy', 'account_privacy')->name('account.privacy');
+        Route::post('privacy', 'profile_visibility')->name('profile.visibility');
+        Route::post('privacy/following-list', 'following_list_visibility')->name('privacy.following-list');
+});
 
-        Route::controller(SessionsSettingController::class)
-            ->group(function () {
-                Route::get('sessions', 'active_sessions')->name('active.sessions');
-                Route::delete('sessions/{activeSession}', 'logout_session')->name('active.sessions.destroy');
-            });
-
-        // two factor management
-        Route::controller(TwoFactorSettingController::class)
-            ->group(function () {
-                Route::get('security', 'two_factor_view')->name('two.factor.view');
-                Route::post('/enable-2fa', 'enable2fa')->name('enable.2fa');
-                Route::post('/confirm-2fa', 'confirmTwofactor')->name('confirm.2fa');
-                Route::put('/disable-2fa', 'disable2fa')->name('disable.2fa');
-                Route::get('/download-recovery-codes', 'downloadRecoveryCodes')->name('download.recovery.codes');
-                Route::put('/regenerate-recovery-codes', 'regenerate')->name('regenerate.recovery.codes');
-            });
-        // two factor trusted devices
-        Route::controller(TrustedDeviceController::class)
-            ->group(function () {
-                Route::get('trusted-devices', 'index')->name('trusted-devices.index');
-                Route::delete('trusted-devices/{device}', 'destroy')->name('trusted-devices.destroy');
-                Route::delete('trusted-devices', 'destroyAll')->name('trusted-devices.destroy-all');
-            });
+Route::controller(SessionsSettingController::class)
+    ->group(function () {
+        Route::get('sessions', 'active_sessions')->name('active.sessions');
+        Route::delete('sessions/{activeSession}', 'logout_session')->name('active.sessions.destroy');
     });
+
+// two factor management
+Route::controller(TwoFactorSettingController::class)
+    ->group(function () {
+        Route::get('security', 'two_factor_view')->name('two.factor.view');
+        Route::post('/enable-2fa', 'enable2fa')->name('enable.2fa');
+        Route::post('/confirm-2fa', 'confirmTwofactor')->name('confirm.2fa');
+        Route::put('/disable-2fa', 'disable2fa')->name('disable.2fa');
+        Route::get('/download-recovery-codes', 'downloadRecoveryCodes')->name('download.recovery.codes');
+        Route::put('/regenerate-recovery-codes', 'regenerate')->name('regenerate.recovery.codes');
+    });
+// two factor trusted devices
+Route::controller(TrustedDeviceController::class)
+    ->group(function () {
+        Route::get('trusted-devices', 'index')->name('trusted-devices.index');
+        Route::delete('trusted-devices/{device}', 'destroy')->name('trusted-devices.destroy');
+        Route::delete('trusted-devices', 'destroyAll')->name('trusted-devices.destroy-all');
+    });
+});
 // qrcode generator
 Route::get('/qr-code', QrcodeController::class)->name('qr-code.image');
 // toggle pin/unpin

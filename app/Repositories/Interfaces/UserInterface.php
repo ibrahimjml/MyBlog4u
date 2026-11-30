@@ -3,6 +3,7 @@
 namespace App\Repositories\Interfaces;
 
 use App\DTOs\PostFilterDTO;
+use App\DTOs\User\FollowingListDTO;
 use App\DTOs\User\ProfileHomeDTO;
 use App\Enums\UserActivityType;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -19,4 +20,6 @@ interface UserInterface
    public function getUserActivities(User $user, ?UserActivityType $type, int $perPage, int $page): LengthAwarePaginator;
 
    public function getAllPosts(User $user, Fluent $sort, int $perPage, int $page): LengthAwarePaginator;
+
+   public function getPaginatedConnections(User $user, FollowingListDTO $dto): LengthAwarePaginator;
 }

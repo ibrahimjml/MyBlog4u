@@ -5,6 +5,7 @@ namespace App\Actions;
 use App\Enums\FollowerStatus;
 use App\Events\FollowUserEvent;
 use App\Models\User;
+use App\Services\ClearCacheService;
 
 class FollowUserAction
 {
@@ -18,6 +19,10 @@ class FollowUserAction
       'status' => $status->value,
       'created_at' => now(),
     ]);
+
+    $cache = app(ClearCacheService::class);
+    $cache->clearUserConnectionsCaches($follower);
+    $cache->clearUserConnectionsCaches($user);
 
     event(new FollowUserEvent(
       $follower,

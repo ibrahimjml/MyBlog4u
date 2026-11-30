@@ -11,7 +11,7 @@ use App\Models\Post;
 use App\Models\User;
 use App\Http\Middleware\CheckIfBlocked;
 use App\Services\PostService;
-use App\Traits\AdminNotificationGate;
+use App\Services\ClearCacheService;
 use Illuminate\Http\Request;
 
 class PublicController extends Controller
@@ -61,6 +61,10 @@ class PublicController extends Controller
     $auth = auth()->user();
     $auth->followers()->detach($follower->id);
     DeleteFollowAcceptNotificationAction::execute($auth, $follower);
+
+    $cache = app(ClearCacheService::class);
+    $cache->clearUserConnectionsCaches($auth);
+    $cache->clearUserConnectionsCaches($follower);
 
     toastr()->success('Follower removed');
     return back();

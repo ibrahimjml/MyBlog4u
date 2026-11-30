@@ -139,6 +139,7 @@ class User extends Authenticatable implements MustVerifyEmail
     public function followings()
     {
         return $this->belongsToMany(User::class, 'followers', 'follower_id', 'user_id')
+            ->notBlocked()
             ->withPivot('status')
             ->wherePivot('status', FollowerStatus::ACCEPTED->value);
     }
@@ -146,13 +147,15 @@ class User extends Authenticatable implements MustVerifyEmail
     public function followers()
     {
         return $this->belongsToMany(User::class, 'followers', 'user_id', 'follower_id')
-            ->withPivot('status')
-            ->wherePivot('status', FollowerStatus::ACCEPTED->value);
+             ->notBlocked()
+             ->withPivot('status')
+             ->wherePivot('status', FollowerStatus::ACCEPTED->value);
     }
 
     public function pendingFollowers()
     {
         return $this->belongsToMany(User::class, 'followers', 'user_id', 'follower_id')
+            ->notBlocked()
             ->withPivot('status')
             ->wherePivot('status', FollowerStatus::PENDING->value);
     }

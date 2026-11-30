@@ -3,6 +3,7 @@
 namespace App\Repositories\Caches;
 
 use App\Enums\UserActivityType;
+use App\DTOs\User\FollowingListDTO;
 use App\DTOs\User\ProfileHomeDTO;
 use App\Repositories\Interfaces\UserInterface;
 use Illuminate\Support\Collection;
@@ -52,5 +53,20 @@ class UserCacheDecorator implements UserInterface
 
          return Cache::tags(['user_dashboard_posts', "user_posts:{$user->id}"])
             ->remember($key, now()->endOfDay(), fn () => $this->repo->getAllPosts($user,$sort,$perPage,$page));
+    }
+
+    public function getPaginatedConnections(User $user, FollowingListDTO $dto): LengthAwarePaginator
+    {
+        $key = sprintf(
+            'user_connections:user:%d:tab:%s:search:%s:page:%d:perpage:%d',
+            $user->id,
+            $dto->tab->value,
+            md5(strtolower((string) $dto->search)),
+            $dto->page,
+            $dto->perPage
+        );
+
+        return Cache::tags(['user_connections', "user_connections:{$user->id}"])
+            ->remember($key, now()->addMinutes(5), fn () => $this->repo->getPaginatedConnections($user, $dto));
     }
 }

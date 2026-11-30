@@ -10,6 +10,10 @@
 @endsection
 
 @section('content')
+  @php
+    $followingList = $user->profile?->following_list ?? \App\Enums\FollowingList::default();
+  @endphp
+
   <div>
     <header class="border-b border-border pb-5">
       <h2 class="font-display text-xl font-bold text-foreground">Account privacy<span class="text-primary">.</span></h2>
@@ -49,6 +53,39 @@
           When your account is private, only approved followers can see your content.
         </p>
       </div>
+    </div>
+
+    <div class="mt-6 rounded-2xl border border-border bg-background p-5">
+      <div class="flex items-start gap-3">
+        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent text-accent-foreground">
+          <i class="fas fa-users" aria-hidden="true"></i>
+        </span>
+        <div>
+          <h3 class="font-display text-base font-semibold text-foreground">Following list</h3>
+          <p class="mt-1 text-sm text-muted-foreground">Choose who can see the people you follow.</p>
+        </div>
+      </div>
+
+      <form action="{{ route('privacy.following-list') }}" method="POST" class="mt-4">
+        @csrf
+        <div class="grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label="Following list visibility">
+          @foreach(\App\Enums\FollowingList::cases() as $option)
+            <label @class([
+              'flex cursor-pointer items-center justify-between gap-3 rounded-xl border px-4 py-3 transition-colors',
+              'border-primary bg-primary/10' => $followingList === $option,
+              'border-border hover:border-primary/40' => $followingList !== $option,
+            ])>
+              <span>
+                <span class="block text-sm font-medium text-foreground">{{ $option->label() }}</span>
+                <span class="mt-0.5 block font-mono text-[11px] text-muted-foreground">{{ $option->description() }}</span>
+              </span>
+              <input type="radio" name="following_list" value="{{ $option->value }}"
+                @checked($followingList === $option) onchange="this.form.submit()"
+                class="h-4 w-4 shrink-0 accent-[color:var(--primary)]" />
+            </label>
+          @endforeach
+        </div>
+      </form>
     </div>
   </div>
 @endsection

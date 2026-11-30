@@ -18,26 +18,28 @@
     ];
 
     $stats = [
-        [  
-           'label' => Str::plural('Post', $postcount),
-           'title' => Number::format($postcount). ' ' . Str::plural('Post', $postcount),
-           'value' => $postcount
-       ],
-       [ 
-           'label' => Str::plural('Like', $postcount), 
-           'title' => Number::format($likescount). ' ' . Str::plural('Like', $likescount),
-           'value' => $likescount
+        [
+            'label' => Str::plural('Post', $postcount),
+            'title' => Number::format($postcount) . ' ' . Str::plural('Post', $postcount),
+            'value' => $postcount,
         ],
-        [ 
-            'label' => Str::plural('Follower', $postcount), 
-            'title' => Number::format($followerscount). ' ' . Str::plural('Follower', $followerscount),
-            'value' => $followerscount, 
-            'id' => 'followers-count'
+        [
+            'label' => Str::plural('Like', $likescount),
+            'title' => Number::format($likescount) . ' ' . Str::plural('Like', $likescount),
+            'value' => $likescount,
         ],
-        [ 
-            'label' => Str::plural('Following', $postcount), 
-            'title' => Number::format($followingscount). ' ' . Str::plural('Following', $followingscount),
-            'value' => $followingscount
+        [
+            'label' => Str::plural('Follower', $followerscount),
+            'title' => Number::format($followerscount) . ' ' . Str::plural('Follower', $followerscount),
+            'value' => $followerscount,
+            'id'    => 'followers-count',
+            'tab'   => 'followers',
+        ],
+        [
+            'label' => Str::plural('Following', $followingscount),
+            'title' => Number::format($followingscount) . ' ' . Str::plural('Following', $followingscount),
+            'value' => $followingscount,
+            'tab'   => 'following',
         ],
     ];
 
@@ -116,9 +118,19 @@
                     <dt class="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
                         {{ $stat['label'] }}
                     </dt>
-                    <dd @if(! empty($stat['id'])) id="{{ $stat['id'] }}" @endif
+                    <dd @if(empty($stat['tab']) && ! empty($stat['id'])) id="{{ $stat['id'] }}" @endif
                         class="mt-1 font-display text-2xl font-bold text-foreground">
-                        {{ number_format((int) $stat['value']) }}
+                        @if(! empty($stat['tab']))
+                            <button type="button" data-open-connections="{{ $stat['tab'] }}"
+                                @if(! empty($stat['id'])) id="{{ $stat['id'] }}" @endif
+                                title="View {{ Str::plural(strtolower($stat['label'])) }}"
+                                aria-label="View {{ Str::plural(strtolower($stat['label'])) }}"
+                                class="cursor-pointer rounded transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                                {{ number_format((int) $stat['value']) }}
+                            </button>
+                        @else
+                            {{ number_format((int) $stat['value']) }}
+                        @endif
                     </dd>
                 </div>
             @endforeach

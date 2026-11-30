@@ -1,15 +1,17 @@
 @props([
     'buttonId',
     'container',
-    'route',
-    'pageName',
-    'currentPage',
-    'hasMore',
+    'route' => null,
+    'pageName' => null,
+    'currentPage' => 1,
+    'hasMore' => false,
     'buttonText' => 'Load More',
+    'endId' => 'reach-end',
+    'auto' => true,
 ])
 
 <div id="{{ $buttonId }}-container" class="{{ $hasMore ? '' : 'hidden' }} mt-8 text-center">
-    <button id="{{ $buttonId }}" data-next-page="{{ $hasMore ? $currentPage + 1 : '' }}"
+    <button id="{{ $buttonId }}" type="button" data-next-page="{{ $hasMore ? $currentPage + 1 : '' }}"
         class="inline-flex cursor-pointer items-center gap-2 rounded-full bg-foreground px-6 py-2.5 font-mono text-xs text-background transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
         {{ $buttonText }}
         <i class="fas fa-arrow-down text-[10px]" aria-hidden="true"></i>
@@ -23,10 +25,11 @@
     </div>
 </div>
 
-<p id="reach-end" class="hidden mt-6 w-fit mx-auto font-mono text-xs text-muted-foreground">
+<p id="{{ $endId }}" class="hidden mt-6 w-fit mx-auto font-mono text-xs text-muted-foreground">
     You've reached the end.
 </p>
 
+@if ($auto)
 @push('scripts')
     <script>
         document.addEventListener('DOMContentLoaded', () => {
@@ -36,7 +39,7 @@
             const container = document.getElementById(@js($container));
             const wrapper = document.getElementById(@js($buttonId . '-container'));
             const spinner = document.getElementById(@js($buttonId . '-spinner'));
-            const reachEnd = document.getElementById('reach-end');
+            const reachEnd = document.getElementById(@js($endId));
             const route = @js($route);
             const pageName = @js($pageName);
 
@@ -80,3 +83,4 @@
         });
     </script>
 @endpush
+@endif

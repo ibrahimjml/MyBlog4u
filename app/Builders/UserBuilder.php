@@ -148,6 +148,11 @@ class UserBuilder extends Builder
     return $this->when($onlyBlocked, fn($q) => $q->where('is_blocked', 1));
   }
 
+  public function notBlocked(): self
+  {
+    return $this->where('is_blocked', false);
+  }
+
   public function requireActivation(): self
   {
     return $this->whereHas('activation', function ($q) {

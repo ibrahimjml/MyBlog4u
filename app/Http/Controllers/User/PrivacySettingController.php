@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers\User;
 
+use App\Enums\FollowingList;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\CheckIfBlocked;
+use App\Http\Requests\App\UpdateFollowingListRequest;
+use App\Services\ClearCacheService;
 
 class PrivacySettingController extends Controller
 {
@@ -32,6 +35,25 @@ class PrivacySettingController extends Controller
         } else {
             toastr()->success('profile is now public', ['timeOut' => 1000]);
         }
+
+        return back();
+    }
+
+    public function following_list_visibility(UpdateFollowingListRequest $request)
+    {
+        $user = $request->user();
+        $visibility = FollowingList::from($request->validated('following_list'));
+
+        $user->profile()->update(['following_list' => $visibility->value]);
+
+        app(ClearCacheService::class)->clearUserConnectionsCaches($user);
+
+        toastr()->success(
+            $visibility->isHidden()
+                ? 'Following list is now hidden'
+                : 'Following list is now visible to everuone',
+            ['timeOut' => 1000]
+        );
 
         return back();
     }

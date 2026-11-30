@@ -4,6 +4,7 @@ namespace App\Services;
 use App\Models\Category;
 use App\Models\Hashtag;
 use App\Models\Post;
+use App\Models\User;
 use App\Services\Sitemap\SitemapManager;
 use Illuminate\Support\Facades\Cache;
 
@@ -66,6 +67,11 @@ class ClearCacheService
      Cache::tags(['trending_tags'])->flush();
 
      $this->clearSitemapCaches();
+  }
+
+  public function clearUserConnectionsCaches(User $user): void
+  {
+     Cache::tags(["user_connections:{$user->id}"])->flush();
   }
 
   public function clearPublicContentCaches()

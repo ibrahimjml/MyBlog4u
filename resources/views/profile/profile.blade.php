@@ -35,6 +35,8 @@
         </x-private-profile>
     </div>
 
+    @include('profile.partials.connections-modal', ['user' => $user])
+
     @include('profile.partials.who-viewd-profile-model', ['profileviews' => $profileviews])
 
     @push('scripts')
