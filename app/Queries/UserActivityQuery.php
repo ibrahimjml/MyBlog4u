@@ -55,6 +55,7 @@ class UserActivityQuery
         return Comment::query()
             ->where('user_id', $user->getKey())
             ->whereHas('post')
+            ->whereDoesntHave('mentions')
             ->with('post:id,slug,title,image_path,updated_at')
             ->select('id', 'uuid', 'created_at', 'parent_id', 'post_id')
             ->when($dto->type === UserActivityType::Commented, fn ($query) => $query->whereNull('parent_id'))
@@ -84,7 +85,7 @@ class UserActivityQuery
      */
     public function getActivityMentions(User $user, UserActivityDTO $dto): Collection
     {
-        if ($dto->type !== UserActivityType::Mentioned) {
+        if (! $dto->wants(UserActivityType::Mentioned)) {
             return collect();
         }
 
