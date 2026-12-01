@@ -10,11 +10,15 @@ use Carbon\CarbonInterface;
 
 final class BlogFilterDTO
 {
+    public const DEFAULT_PER_PAGE = 10;
+
     public function __construct(
         public readonly BlogTab $tab,
         public readonly BlogSort $sort,
         public readonly ?string $from = null,
         public readonly ?string $to = null,
+        public readonly int $perPage,
+        public readonly int $page,
     ) {
     }
 
@@ -31,6 +35,8 @@ final class BlogFilterDTO
             sort: self::resolveSort($tab, $sort),
             from: $validated['from'] ?? null,
             to:   $validated['to']   ?? null,
+            perPage: (int) ($validated['perpage'] ?? self::DEFAULT_PER_PAGE),
+            page: (int) ($validated['blog_page'] ?? 1),
         );
     }
 
@@ -64,14 +70,11 @@ final class BlogFilterDTO
         $sort = $this->resolvedSort();
 
         return array_filter([
-            'tab'  => $this->tab === BlogTab::FOR_YOU 
-                              ? null 
-                              : $this->tab->value,
-            'sort' => $sort === $this->tab->defaultSort()
-                              ? null 
-                              : $sort->value,
-            'from' => $this->fromDate()?->toDateString(),
-            'to'   => $this->toDate()?->toDateString(),
+            'tab'     => $this->tab === BlogTab::FOR_YOU  ? null : $this->tab->value,
+            'sort'    => $sort === $this->tab->defaultSort() ? null : $sort->value,
+            'from'    => $this->fromDate()?->toDateString(),
+            'to'      => $this->toDate()?->toDateString(),
+            'perpage' => $this->perPage === self::DEFAULT_PER_PAGE ? null : $this->perPage,
         ], fn ($value) => $value !== null && $value !== '');
     }
 
@@ -79,19 +82,27 @@ final class BlogFilterDTO
     {
         $query = http_build_query($this->query());
 
-        return $query === '' 
-                 ? $baseUrl 
-                 : "{$baseUrl}?{$query}";
+        return $query === '' ? $baseUrl : "{$baseUrl}?{$query}";
     }
 
     public function cacheKey(): string
     {
+        $viewer = match (true) {
+           $this->tab !== BlogTab::FOLLOWING => 'public',
+           auth()->check()                  => 'user:' . auth()->id(),
+           default                          => 'guest',
+        };
+
         return sprintf(
-            '%s:sort:%s:from:%s:to:%s',
+            'blog_posts:page:%d:perpage:%d:viewer:%s:tab:%s:sort:%s:from:%s:to:%s',
+            $this->page,
+            $this->perPage,
+            $viewer,
             $this->tab->value,
             $this->resolvedSort()->value,
             $this->fromDate()?->toDateString() ?? 'all',
-            $this->toDate()?->toDateString() ?? 'all'
+            $this->toDate()?->toDateString()   ?? 'all',
+        
         );
     }
 }

@@ -16,7 +16,7 @@ use Illuminate\Support\Collection;
 
 class PostRepository implements PostInterface
 {
-    public function getPaginatedPosts(int $perPage, BlogFilterDTO $filter, int $page): LengthAwarePaginator
+    public function getPaginatedPosts(BlogFilterDTO $dto): LengthAwarePaginator
     {
        return Post::query()
                   ->published()
@@ -29,9 +29,9 @@ class PostRepository implements PostInterface
                       'categories:id,name,is_featured'
                   ])
                   ->withCount('likes', 'totalcomments')
-                  ->blogFilter($filter)
-                  ->paginate($perPage, ['*'], 'blog_page', $page)
-                  ->appends($filter->query());
+                  ->blogFilter($dto)
+                  ->paginate($dto->perPage, ['*'], 'blog_page', $dto->page)
+                  ->appends($dto->query());
     }
     public function getBySearch($dto, int $limit): Collection
     {

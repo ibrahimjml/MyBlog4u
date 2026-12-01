@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Admin\Scraping;
 
-use App\Actions\ForceCreateAllScrapSources;
+use App\Actions\Scraping\ForceCreateAllScrapSources;
 use App\Enums\ScrapFrequency;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\App\Admin\ScrapSettingRequest;
@@ -12,7 +12,10 @@ use Illuminate\Support\Carbon;
 
 class ScrapSettingController extends Controller
 {
-    public function __construct(protected ForceCreateAllScrapSources $forceCreate){}
+    public function __construct(
+        protected ForceCreateAllScrapSources $forceCreate
+    ){}
+    
     public function index()
     {
       $settings = Setting::pluck('value', 'key')->toArray();

@@ -26,24 +26,44 @@ use App\Http\Controllers\User\SessionsSettingController;
 use App\Http\Controllers\User\TrustedDeviceController;
 use App\Http\Controllers\User\TwoFactorSettingController;
 use App\Http\Controllers\User\UserFollowingController;
+use App\Http\Middleware\CheckIfBlocked;
+use App\Services\Sitemap\SitemapManager;
 use Illuminate\Support\Facades\Route;
 
-// HOME
+// home feed
 Route::get('/', HomeController::class)->name('home');
 // sitemap
 Route::get('/{key}.{extension}', SitemapController::class)
-    ->where('key', '^'.collect(\App\Services\Sitemap\SitemapManager::getKeys())->map(fn (string $key) => '(?:'.preg_quote($key, '/').')')->implode('|').'$')
-    ->whereIn('extension', \App\Services\Sitemap\SitemapManager::allowedExtensions())
+    ->where('key', '^' . collect(SitemapManager::getKeys())
+        ->map(fn (string $key) => '(?:'.preg_quote($key, '/').')')->implode('|').'$')
+    ->whereIn('extension', SitemapManager::allowedExtensions())
     ->name('public.sitemap.index');
 
-// geerate dynamic image for post cover/og
-Route::get('/post/{type}/{post:slug}.png', [PostController::class, 'generateCover'])
+Route::controller(PostController::class)
+    ->middleware(CheckIfBlocked::class)
+    ->group(function () {
+// image preview for cover and og graph
+Route::get('/post/{type}/{post:slug}.png', 'generateCover')
     ->whereIn('type', ['cover', 'og'])
     ->name('posts.cover');
-// Blog
-Route::get('/blog', [PostController::class, 'blogpost'])->name('blog');
-// Post
-Route::get('/post/{post:slug}', [PostController::class, 'viewPost'])->name('single.post');
+// blog feed
+Route::get('/blog', 'blogpost')->name('blog');
+// post view page
+Route::get('/post/{post:slug}', 'viewPost')->name('single.post');
+// create view page
+Route::get('/createpage', 'createpage')->name('createpage');
+Route::post('/create', 'create')->name('create');
+// edit view page
+Route::get('/post/edit/{slug}', 'editpost')
+   ->middleware('password.confirm')
+   ->name('edit.post');
+Route::put('/post/update/{slug}', 'update')
+   ->middleware('password.confirm')
+   ->name('update.post');
+Route::delete('/post/{slug}', 'delete')
+   ->middleware('password.confirm')
+   ->name('delete.post');
+});
 //recent posts page by hashtag
 Route::get('/hashtag/{hashtag:name}', HashtagController::class)->name('viewhashtag');
 //recent posts page by category
@@ -54,12 +74,7 @@ Route::get('/discover-news', NewsController::class)->name('news');
 Route::get('/scraping/cron/{token}', [ScrapSettingController::class, 'cronRun'])->name('cron.run');
 // custom pages
 Route::get('/c/{page:slug}', [CustomPageController::class, 'show'])->name('custom.page');
-// Create Post
-Route::get('/createpage', [PostController::class, 'createpage'])->name('createpage');
-Route::post('/create', [PostController::class, 'create'])->name('create');
-Route::get('/post/edit/{slug}', [PostController::class, 'editpost'])->name('edit.post');
-Route::delete('/post/{slug}', [PostController::class, 'delete'])->name('delete.post');
-Route::put('/post/update/{slug}', [PostController::class, 'update'])->name('update.post');
+
 
 // Rich editor handle upload
 Route::post('/upload-image', [TinyMCEController::class, 'uploadImage'])->name('tinymce.upload');
@@ -139,48 +154,59 @@ Route::controller(TwoFactorSettingController::class)
     });
 // two factor trusted devices
 Route::controller(TrustedDeviceController::class)
+    ->prefix('trusted-devices')
+    ->as('trusted-devices.')
     ->group(function () {
-        Route::get('trusted-devices', 'index')->name('trusted-devices.index');
-        Route::delete('trusted-devices/{device}', 'destroy')->name('trusted-devices.destroy');
-        Route::delete('trusted-devices', 'destroyAll')->name('trusted-devices.destroy-all');
+        Route::get('/', 'index')->name('index');
+        Route::delete('{device}', 'destroy')->name('destroy');
+        Route::delete('/', 'destroyAll')->name('destroy-all');
     });
 });
 // qrcode generator
 Route::get('/qr-code', QrcodeController::class)->name('qr-code.image');
 // toggle pin/unpin
 Route::post('/toggle/{post}/pin', [PinController::class, 'togglePin'])->name('toggle.pin');
+Route::controller(PublicController::class)
+    ->group(function () {
 // Like
-Route::post('/post/{post}/like', [PublicController::class, 'like']);
+Route::post('/post/{post}/like', 'like');
 // Follow
-Route::post('/user/{user}/togglefollow', [PublicController::class, 'toggleFollow'])->name('toggle.follow');
-Route::post('/follow-request/accept/{follower}', [PublicController::class, 'accept'])->name('follow.accept');
-Route::delete('/follow-request/reject/{follower}', [PublicController::class, 'reject'])->name('follow.reject');
-Route::delete('/follower/remove/{follower}', [PublicController::class, 'removeFollower'])->name('follower.remove');
-Route::post('/following/unfollow/{user}', [PublicController::class, 'unfollow'])->name('following.unfollow');
-
+Route::post('/user/{user}/togglefollow', 'toggleFollow')->name('toggle.follow');
+Route::post('/follow-request/accept/{follower}', 'accept')->name('follow.accept');
+Route::delete('/follow-request/reject/{follower}', 'reject')->name('follow.reject');
+Route::delete('/follower/remove/{follower}', 'removeFollower')->name('follower.remove');
+Route::post('/following/unfollow/{user}', 'unfollow')->name('following.unfollow');
+// save posts
+Route::post('/saved-post',  'save');
+// bookmarks
+Route::get('/bookmarks', 'getsavedposts')->name('bookmarks');
+});
 // Search
 Route::get('/search', [PostController::class, 'search'])->name('blog.search');
 // Comments
-Route::get('/posts/{post}/comments', [CommentController::class, 'loadMore'])->name('posts.comments.load');
-Route::post('/comment/{post}', [CommentController::class, 'createComment']);
-Route::post('/reply/{comment}', [CommentController::class, 'reply'])->name('comment.reply');
-Route::put('/comment/edit/{comment}', [CommentController::class, 'editComment'])->name('edit.comment');
-Route::delete('/comment/{comment}', [CommentController::class, 'deleteComment'])->name('delete.comment');
+Route::controller(CommentController::class)
+    ->group(function () {
+Route::get('/posts/{post}/comments', 'loadMore')->name('posts.comments.load');
+Route::post('/comment/{post}', 'createComment');
+Route::post('/reply/{comment}', 'reply')->name('comment.reply');
+Route::put('/comment/edit/{comment}', 'editComment')->name('edit.comment');
+Route::delete('/comment/{comment}', 'deleteComment')->name('delete.comment');
 // mention suer
-Route::get('/users/search', [CommentController::class, 'search_mentioned']);
+Route::get('/users/search', 'search_mentioned');
+});
 // reports
 Route::prefix('/reports')->group(function () {
     Route::post('/post/{post}', [ReportPostController::class, 'report_post'])->name('post.report');
     Route::post('/profile/{user:username}', [ReportProfileController::class, 'report_profile'])->name('profile.report');
     Route::post('/comment/{comment}', [ReportCommentController::class, 'report_comment'])->name('comment.report');
 });
-// Save Post
-Route::post('/saved-post', [PublicController::class, 'save']);
-// Saved Posts Page
-Route::get('/bookmarks', [PublicController::class, 'getsavedposts'])->name('bookmarks');
+
 // notifications
-Route::get('/notifications/{id}/read', [NotificationController::class, 'markasread'])->name('notifications.read');
-Route::get('/notifications/read/all', [NotificationController::class, 'markallasread'])->name('notifications.readall');
-Route::delete('/notifications/{id}/delete', [NotificationController::class, 'delete'])->name('notifications.delete');
-Route::delete('/notifications/deleteAll', [NotificationController::class, 'deleteAll'])->name('notifications.deleteAll');
-Route::get('/notification/render/{notification}', [NotificationController::class, 'render'])->name('render');
+Route::controller(NotificationController::class)
+    ->group(function () {
+Route::get('/notifications/{id}/read', 'markasread')->name('notifications.read');
+Route::get('/notifications/read/all', 'markallasread')->name('notifications.readall');
+Route::delete('/notifications/{id}/delete', 'delete')->name('notifications.delete');
+Route::delete('/notifications/deleteAll', 'deleteAll')->name('notifications.deleteAll');
+Route::get('/notification/render/{notification}', 'render')->name('render');
+});

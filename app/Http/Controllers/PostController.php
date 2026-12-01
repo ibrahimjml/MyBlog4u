@@ -2,130 +2,238 @@
 
 namespace App\Http\Controllers;
 
-
-use App\Actions\CreatePostViewAction;
-use App\DTOs\{CreatePostDTO, UpdatePostDTO};
-use App\Http\Middleware\CheckIfBlocked;
-use App\Http\Requests\App\{CreatePostRequest, FilterRequest, UpdatePostRequest};
-use App\Models\{AdPlacement, Category, Hashtag, Post};
-use App\Services\{ImageGenerator\ImageGenerator, PostService, SearchService, ViewPostService};
+use App\Actions\Blog\CreatePostAction;
+use App\Actions\Blog\CreatePostViewAction;
+use App\Actions\Blog\DeletePostAction;
+use App\Actions\Blog\UpdatePostAction;
+use App\DTOs\BlogFilterDTO;
+use App\DTOs\CreatePostDTO;
+use App\DTOs\UpdatePostDTO;
+use App\Enums\Blog\BlogTab;
+use App\Enums\ReportReason;
+use App\Http\Requests\App\CreatePostRequest;
+use App\Http\Requests\App\FilterRequest;
+use App\Http\Requests\App\UpdatePostRequest;
+use App\Http\Resources\UserCardResource;
+use App\Models\AdPlacement;
+use App\Models\Category;
+use App\Models\Hashtag;
+use App\Models\Post;
+use App\Repositories\Interfaces\NewsInterface;
+use App\Repositories\Interfaces\PostInterface;
+use App\Services\ImageGenerator\ImageGenerator;
+use App\Services\SearchService;
 use Illuminate\Http\Request;
-
+use Illuminate\Support\Facades\Gate;
 
 class PostController extends Controller
 {
-  public function __construct(
-    private PostService $service,
-    private SearchService $searchService,
-    private ViewPostService $postservice,
-    )
-  {
-    $this->postservice = $postservice;
-    $this->service = $service;
-    $this->middleware(CheckIfBlocked::class);
-    $this->middleware(['auth', 'verified'])->except(['blogpost', 'viewPost','search','generateCover']);
-    $this->middleware('password.confirm')->only(['editpost', 'delete','update']);
-  }
+    public function __construct(
+        private PostInterface $repo,
+        private NewsInterface $news,
+        private SearchService $searchService,
+        private CreatePostAction $createPostAction,
+        private UpdatePostAction $updatePostAction,
+        private DeletePostAction $deletePostAction,
+    ) {
+        $this->middleware(['auth', 'verified'])->except(['blogpost', 'viewPost', 'search', 'generateCover']);
+    }
 
-  public function blogpost(FilterRequest $request)
-  {
-     return $this->service->handleBlogPage($request);
-  }
-  public function generateCover($type, Post $post, ImageGenerator $generator)
-  {
-       $image = match($type) {
-           'cover' => $generator->forHandlePostUpload($post->title),
-           'og' => $generator->forHandleOgImage($post),
-           default => abort(404),
-       };
-       return response($image)
+    public function blogpost(FilterRequest $request)
+    {
+        $dto = BlogFilterDTO::fromRequest($request);
+        guest_not_allowed_filter_following($dto);
+
+        $postList = $this->repo->getPaginatedPosts($dto);
+        attach_author_cards($postList);
+
+        $tags = $this->repo->getPopularTags();
+        $cats = $this->repo->getCategories();
+        $whoToFollow = auth()->check()
+                    ? $this->repo->getWhoToFollow(auth()->id())
+                    : collect();
+        $userCards = UserCardResource::collection($whoToFollow->keyBy('username'))->resolve();
+        $latestNews = $this->news->getLatestSources();
+        $inner_ads = AdPlacement::active()
+            ->where('ad_position', \App\Enums\Adplacements\AdPosition::INNER_FEED)
+            ->get();
+        $trendingTags = $this->repo->getTrendingTagsAllTime(null, 6);
+        $trendingTag = $dto->tab === BlogTab::TRENDING_TAG
+                         ? $this->repo->getMostTrendingTagFor($dto->resolvedSort()->periodStart())
+                         : null;
+
+        if ($request->ajax()) {
+            $html = view('blog.partials.posts-ajax', [
+                'posts' => $postList,
+                'ads' => $inner_ads,
+                'filter' => $dto,
+                'trendingTags' => $trendingTags,
+                'trendingTag' => $trendingTag,
+            ])->render();
+
+            $extra = $request->boolean('refresh_filter')
+              ? [
+                  'filterHtml' => view('components.blog-filter', ['filter' => $dto])->render(),
+                  'trendingTagHtml' => view('blog.partials.trending-tag-header', [
+                      'filter' => $dto,
+                      'trendingTag' => $trendingTag,
+                  ])->render(),
+                  'url' => $dto->canonicalUrl($request->url()),
+              ]
+              : [];
+
+            return infinite_scroll_response($html, $postList, $extra);
+        }
+
+        return view('blog.blog', [
+            'tags' => $tags,
+            'categories' => $cats,
+            'users' => $whoToFollow,
+            'userCards' => $userCards,
+            'posts' => $postList,
+            'news' => $latestNews,
+            'filter' => $dto,
+            'ads' => $inner_ads,
+            'trendingTag' => $trendingTag,
+            'trendingTags' => $trendingTags,
+        ]);
+    }
+
+    public function generateCover($type, Post $post, ImageGenerator $generator)
+    {
+        $image = match ($type) {
+            'cover' => $generator->forHandlePostUpload($post->title),
+            'og' => $generator->forHandleOgImage($post),
+            default => abort(404),
+        };
+
+        return response($image)
             ->header('Content-Type', 'image/png')
             ->header('Cache-Control', 'public, max-age=31536000');
-  }
-  public function viewPost(Post $post,CreatePostViewAction $createPostViewAction)
-  {
-    $post = $this->postservice->getPost($post);
-    // generate post view
-    $createPostViewAction->handle($post);
-    // ads
-    $ads = AdPlacement::active()->get();
+    }
 
-    return view('post', [
-       'post' => $post,
-       'comments' => $post->comments,
-       'latestblogs' => $post->latestblogs,
-       'morearticles' => $post->morearticles,
-       'viewwholiked' => $post->viewwholiked,
-       'reasons' => $post->reasons,
-       'ads' => $ads,
-    ]);
-  }
-  public function createpage()
-  {
-    $this->authorize('create', Post::class);
+    public function viewPost(Post $post, CreatePostViewAction $createPostViewAction)
+    {
+        Gate::authorize('view', $post);
 
-    $allhashtags = Hashtag::active()->pluck('name');
-    $categories = Category::select('id','name')->get();
+        $post->loadMissing([
+            'user.roles:id,name',
+            'viewers:id,name,username,avatar',
+            'categories:id,name',
+            'hashtags:id,name',
+        ]);
 
-    return view('create', [
-      'allhashtags' => $allhashtags,
-      'categories' => $categories
-    ]);
-  }
+        $page = (int) request('page', 1);
+        $perpage = (int) request('perpage', 5);
 
-  public function search(Request $request)
-  {
-     return $this->searchService->getSearch($request);
-  }
-  public function create(CreatePostRequest $request)
-  {
-    $this->authorize('create', Post::class);
+        $post->morearticles = $this->repo->getRelatedArticles($post);
+        $post->latestblogs = $this->repo->getLatestBlogs($post);
+        $post->viewwholiked = $this->repo->getPostLikes($post);
+        $post->comments = $this->repo->getPaginatedComments($post, $page, $perpage);
+        attach_author_cards($post->comments);
+        $post->reasons = $this->getReportReasons();
 
-    $dto = CreatePostDTO::fromAppRequest($request);
-     $this->service->create($dto);
-    toastr()->success('posted successfuly',['timeOut'=>1000]);
+        $post->loadCount('totalcomments');
 
-    return redirect()->route('dashboard.posts');
-  }
+        // generate post view
+        $createPostViewAction->handle($post);
+        // ads
+        $ads = AdPlacement::active()->get();
 
-  public function delete($slug)
-  {
-    
-    $post = Post::whereSlug( $slug)->firstOrFail();
-    $this->authorize('delete', $post);
-    $post->delete();
+        return view('post', [
+            'post' => $post,
+            'comments' => $post->comments,
+            'latestblogs' => $post->latestblogs,
+            'morearticles' => $post->morearticles,
+            'viewwholiked' => $post->viewwholiked,
+            'reasons' => $post->reasons,
+            'ads' => $ads,
+        ]);
+    }
 
-      toastr()->success('Post deleted successfully',['timeOut'=>1000]);
-      return redirect()->route('dashboard.posts');
-    
-  }
-  public function editpost($slug)
-  {
-    $post = Post::whereSlug( $slug)->firstOrFail();
-    $this->authorize('view', $post);
+    public function createpage()
+    {
+        $this->authorize('create', Post::class);
 
-    $hashtags = $post->hashtags()->pluck('name')->implode(', ');
-    $allhashtags = Hashtag::active()->pluck('name');
-    $categories = Category::select('id','name')->get();
-    
-    return view('updatepost',[
-      'post' => $post,
-      'hashtags' => $hashtags,
-      'allhashtags' => $allhashtags,
-      'categories' => $categories
-    ]);
-  }
+        $allhashtags = Hashtag::active()->pluck('name');
+        $categories = Category::select('id', 'name')->get();
 
-  public function update($slug, UpdatePostRequest $request)
-  {
-    $post = Post::whereSlug( $slug)->firstOrFail();
-    $this->authorize('update', $post);
+        return view('create', [
+            'allhashtags' => $allhashtags,
+            'categories' => $categories,
+        ]);
+    }
 
-    $dto = UpdatePostDTO::fromAppRequest($request, $post);
-    $this->service->update($post,$dto);
+    public function search(Request $request)
+    {
+        return $this->searchService->getSearch($request);
+    }
 
-    toastr()->success('Post updated successfully',['timeOut'=>1000]);
-    return redirect()->route('dashboard.posts');
-  }
-  
+    public function create(CreatePostRequest $request)
+    {
+        $this->authorize('create', Post::class);
+
+        $dto = CreatePostDTO::fromAppRequest($request);
+        $this->createPostAction->execute($dto);
+        toastr()->success('posted successfuly', ['timeOut' => 1000]);
+
+        return redirect()->route('dashboard.posts');
+    }
+
+    public function delete($slug)
+    {
+        $post = Post::whereSlug($slug)->firstOrFail();
+        $this->authorize('delete', $post);
+
+        if (! $this->deletePostAction->execute($post)) {
+            toastr()->error('Failed to delete post, please try again', ['timeOut' => 1000]);
+
+            return redirect()->route('dashboard.posts');
+        }
+
+        toastr()->success('Post deleted successfully', ['timeOut' => 1000]);
+
+        return redirect()->route('dashboard.posts');
+
+    }
+
+    public function editpost($slug)
+    {
+        $post = Post::whereSlug($slug)->firstOrFail();
+        $this->authorize('view', $post);
+
+        $hashtags = $post->hashtags()->pluck('name')->implode(', ');
+        $allhashtags = Hashtag::active()->pluck('name');
+        $categories = Category::select('id', 'name')->get();
+
+        return view('updatepost', [
+            'post' => $post,
+            'hashtags' => $hashtags,
+            'allhashtags' => $allhashtags,
+            'categories' => $categories,
+        ]);
+    }
+
+    public function update($slug, UpdatePostRequest $request)
+    {
+        $post = Post::whereSlug($slug)->firstOrFail();
+        $this->authorize('update', $post);
+
+        $dto = UpdatePostDTO::fromAppRequest($request, $post);
+        $this->updatePostAction->execute($post, $dto);
+
+        toastr()->success('Post updated successfully', ['timeOut' => 1000]);
+
+        return redirect()->route('dashboard.posts');
+    }
+
+    private function getReportReasons()
+    {
+        return collect(ReportReason::postReasons())->map(function ($case) {
+            return [
+                'name' => $case->name,
+                'value' => $case->value,
+            ];
+        });
+    }
 }

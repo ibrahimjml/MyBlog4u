@@ -2,9 +2,8 @@
 
 namespace App\Services\Scraping;
 
-use App\Actions\CreateScraperLogAction;
-
-use App\Actions\DeleteOldCrawlAction;
+use App\Actions\Scraping\CreateScraperLogAction;
+use App\Actions\Scraping\DeleteOldCrawlAction;
 use App\Contracts\ScraperInterface;
 use App\Models\Scraping\ScrapedPost;
 use App\Models\Scraping\ScrapingSource;

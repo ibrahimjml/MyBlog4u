@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Actions;
+namespace App\Actions\Scraping;
 
 use App\Jobs\ScrapeSourceJob;
 use App\Models\Scraping\ScrapingSource;

@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Admin\Scraping;
 
-use App\Enums\ScrapingType;
 use App\Http\Controllers\Controller;
 use App\Models\Scraping\ScrapedPost;
 use App\Models\Scraping\ScrapingLog;

@@ -14,12 +14,10 @@ interface PostInterface
     /**
      * Get the paginated blog feed for the given filter.
      *
-     * @param  int  $perPage
-     * @param  \App\DTOs\BlogFilterDTO  $filter
-     * @param  int  $page
+     * @param  \App\DTOs\BlogFilterDTO  $dto
      * @return \Illuminate\Contracts\Pagination\LengthAwarePaginator
      */
-    public function getPaginatedPosts(int $perPage, BlogFilterDTO $filter, int $page):  LengthAwarePaginator;
+    public function getPaginatedPosts(BlogFilterDTO $dto):  LengthAwarePaginator;
 
     /**
      * Search published posts.

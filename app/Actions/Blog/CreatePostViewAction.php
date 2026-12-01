@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Actions;
+namespace App\Actions\Blog;
 
 use App\Models\Post;
 use App\Models\PostView;

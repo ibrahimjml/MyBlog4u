@@ -41,18 +41,18 @@ class SearchService
   public function handleSearch($dto, int $limit)
   {
      return match($dto->type){
-       SearchType::POSTS => $this->postRepo->getBySearch($dto, $limit),
-       SearchType::TAGS => $this->hashtagRepo->getBySearch($dto, $limit),
+       SearchType::POSTS      => $this->postRepo->getBySearch($dto, $limit),
+       SearchType::TAGS       => $this->hashtagRepo->getBySearch($dto, $limit),
        SearchType::CATEGORIES => $this->categoryRepo->getBySearch($dto, $limit),
-       SearchType::USERS => $this->userRepo->getBySearch($dto, $limit),
-       SearchType::NEWS => $this->newsRepo->getBySearch($dto, $limit),
+       SearchType::USERS      => $this->userRepo->getBySearch($dto, $limit),
+       SearchType::NEWS       => $this->newsRepo->getBySearch($dto, $limit),
        SearchType::ALL => [
-          'posts' => $this->postRepo->getBySearch($dto, $limit),
-          'users' => $this->userRepo->getBySearch($dto, $limit),
-          'tags' => $this->hashtagRepo->getBySearch($dto, $limit),
-          'categories' => $this->categoryRepo->getBySearch($dto, $limit),
-          'news' => $this->newsRepo->getBySearch($dto, $limit),
-        ],
+            'posts'      => $this->postRepo->getBySearch($dto, $limit),
+            'users'      => $this->userRepo->getBySearch($dto, $limit),
+            'tags'       => $this->hashtagRepo->getBySearch($dto, $limit),
+            'categories' => $this->categoryRepo->getBySearch($dto, $limit),
+            'news'       => $this->newsRepo->getBySearch($dto, $limit),
+         ],
      };
 
   }

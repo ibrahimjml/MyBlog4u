@@ -193,15 +193,15 @@ class User extends Authenticatable implements MustVerifyEmail
     public function getAvatarUrlAttribute()
     {
         return $this->avatar !== 'default.jpg'
-          ? Storage::url('avatars/'.$this->avatar)
-          : Storage::url('avatars/'.'default.jpg');
+          ? Storage::disk(media_driver())->url('avatars/'.$this->avatar)
+          : Storage::disk(media_driver())->url('avatars/'.'default.jpg');
     }
 
     public function getCoverAttribute()
     {
         return $this->cover_photo === 'sunset.jpg'
-          ? Storage::url('covers/'.'sunset.jpg')
-          : Storage::url('covers/'.$this->cover_photo);
+          ? Storage::disk(media_driver())->url('covers/'.'sunset.jpg')
+          : Storage::disk(media_driver())->url('covers/'.$this->cover_photo);
     }
 
     public function toSearchableArray(): array

@@ -1,16 +1,17 @@
 <?php
 
-namespace App\Actions;
+namespace App\Actions\Blog;
 
 use App\Models\Post;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class DeleteEmbeddedPostAction
 {
     public function execute(Post $post)
     {
-       if (empty($post->description)) {
+        if (empty($post->description)) {
             return;
         }
 
@@ -20,13 +21,10 @@ class DeleteEmbeddedPostAction
         $dom->loadHTML($post->description);
 
         foreach ($dom->getElementsByTagName('img') as $img) {
+            $path = $this->resolveStoragePath($img->getAttribute('src'));
 
-            $src = $img->getAttribute('src');
-
-            $path = ltrim(parse_url($src, PHP_URL_PATH), '/');
-
-            if (media_driver() === 'public') {
-                $path = str_replace('/storage/', 'public/', $path);
+            if ($path === '') {
+                continue;
             }
 
             if (Storage::disk(media_driver())->exists($path)) {
@@ -40,5 +38,15 @@ class DeleteEmbeddedPostAction
 
         libxml_clear_errors();
     }
-    }
 
+    private function resolveStoragePath(string $src): string
+    {
+        $path = ltrim((string) parse_url($src, PHP_URL_PATH), '/');
+
+        if (media_driver() === 'public' && Str::startsWith($path, 'storage/')) {
+            $path = Str::after($path, 'storage/');
+        }
+
+        return $path;
+    }
+}

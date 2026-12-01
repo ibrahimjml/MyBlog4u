@@ -3,7 +3,6 @@
 namespace App\Repositories\Caches;
 
 use App\DTOs\BlogFilterDTO;
-use App\Enums\Blog\BlogTab;
 use App\Models\Hashtag;
 use App\Models\Post;
 use App\Repositories\Interfaces\PostInterface;
@@ -16,13 +15,10 @@ class PostCacheDecorator implements PostInterface
 {
    public function __construct(private PostInterface $repo){}
 
-   public function getPaginatedPosts(int $perPage, BlogFilterDTO $filter, int $page): LengthAwarePaginator
+   public function getPaginatedPosts(BlogFilterDTO $dto): LengthAwarePaginator
    {
-      $viewer = $filter->tab === BlogTab::FOLLOWING
-         ? 'user:' . (auth()->id() ?? 'guest')
-         : 'public';
-      $key = "blog_posts:page:{$page}:perpage:{$perPage}:viewer:{$viewer}:{$filter->cacheKey()}";
-        return Cache::tags(["blog_posts_paginated"])->remember($key, 1800, fn() => $this->repo->getPaginatedPosts($perPage, $filter, $page));
+        $key = $dto->cacheKey();
+        return Cache::tags(["blog_posts_paginated"])->remember($key, 1800, fn() => $this->repo->getPaginatedPosts($dto));
    }
    
    public function getBySearch($dto, int $limit): Collection

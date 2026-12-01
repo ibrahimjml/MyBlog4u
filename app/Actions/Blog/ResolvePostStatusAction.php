@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Actions;
+namespace App\Actions\Blog;
 
 use App\Enums\PostStatus;
 use App\Models\Post;
