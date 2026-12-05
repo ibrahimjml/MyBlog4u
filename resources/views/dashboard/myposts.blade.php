@@ -1,5 +1,9 @@
 @extends('layouts.dashboard')
 
+@push('vite')
+  @vite('resources/js/timezone/timezone.js')
+@endpush
+
 @section('content')
 @php
   $button = 'inline-flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-background text-muted-foreground transition-colors';
@@ -58,6 +62,7 @@
          $published = $post->status === \App\Enums\PostStatus::PUBLISHED;
          $pending = $post->status === \App\Enums\PostStatus::PENDING;
          $draft = $post->status === \App\Enums\PostStatus::DRAFT;
+         $scheduled = $post->status === \App\Enums\PostStatus::SCHEDULED;
      @endphp
     <article
       class="group flex flex-col items-start gap-4 rounded-2xl border border-border bg-card p-4 transition-colors duration-300 hover:border-primary/40 sm:flex-row sm:items-center sm:gap-6 sm:p-5">
@@ -71,12 +76,14 @@
             'text-emerald-500 bg-emerald-500/10' => $published,
             'text-amber-500 bg-amber-500/10' => $pending,
             'text-sky-500 bg-sky-500/10' => $draft,
+            'text-violet-500 bg-violet-500/10' => $scheduled,
           ])>
           <span @class([
             'h-2 w-2 rounded-full',
             'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.6)]' => $published,
             'bg-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.6)]' => $pending,
             'bg-sky-500 shadow-[0_0_8px_rgba(14,165,233,0.6)]' => $draft,
+            'bg-violet-500 shadow-[0_0_8px_rgba(139,92,246,0.6)]' => $scheduled,
           ])></span>
           <small>{{ Str::lower($post->status->value)}}</small>
         </div>
@@ -89,7 +96,14 @@
         <div class="flex flex-wrap items-center gap-3 font-mono text-[11px] text-muted-foreground">
           <span class="flex items-center gap-1.5">
             <i class="fas fa-clock" aria-hidden="true"></i>
-            {{ $post->created_at->diffForHumans() }}
+            @if($scheduled && $post->scheduled_at)
+              Scheduled for
+              <time data-datetime-utc="{{ $post->scheduled_at->toIso8601String() }}">
+                {{ user_timezone()->fromApp($post->scheduled_at)->format('M j, Y H:i') }}
+              </time>
+            @else
+              {{ $post->created_at->diffForHumans() }}
+            @endif
           </span>
         </div>
       </div>
@@ -134,6 +148,20 @@
                <i class="fas fa-pen text-xs" aria-hidden="true"></i>
                Edit post
              </a></li>
+              @if($post->status->canToggle())
+              <li>
+                <form method="POST" action="{{ route('toggle.post.status', $post->slug) }}"
+                  onsubmit="return confirm('{{ $post->status->toggleLabel() }} this post?');">
+                  @csrf
+                  @method('PUT')
+                  <button type="submit"
+                    class="flex w-full items-center gap-3 px-4 py-2 text-left text-xs font-medium text-amber-400 transition-colors hover:bg-amber-400/10">
+                    <i class="fas {{ $post->status->toggleIcon() }} text-xs" aria-hidden="true"></i>
+                    {{ $post->status->toggleLabel() }}
+                  </button>
+                </form>
+              </li>
+              @endif
               <li>
                 <form method="POST" action="{{ route('delete.post', $post->slug) }}"
                   onsubmit="return confirm('Are you sure you want to delete this post?');">

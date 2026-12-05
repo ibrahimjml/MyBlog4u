@@ -39,7 +39,7 @@ class Hashtag extends Model
 
   public function posts()
   {
-    return $this->belongsToMany(Post::class, 'post_hashtag')->published();
+    return $this->belongsToMany(Post::class, 'post_hashtag')->published()->notTrashed();
   }
   public function allPosts()
   {

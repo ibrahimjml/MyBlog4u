@@ -27,6 +27,8 @@
 {{-- status edit --}}
 @can('updateAny', $post)
 <button data-id="{{$post->id}}" data-slug="{{$post->slug}}" data-status="{{$post->status->value}}"
+  data-scheduled-at="{{ $post->scheduled_at?->format('Y-m-d\TH:i') }}"
+  data-scheduled-utc="{{ $post->scheduled_at?->toIso8601String() }}"
   class="edit-btn w-6 h-6 rounded-[50%] bg-slate-50 text-blue-500 hover:bg-opacity-65 transition-bg-opacity duration-100">
   <i class="fas fa-edit"></i>
 </button>

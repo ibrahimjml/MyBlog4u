@@ -3,6 +3,7 @@
 namespace App\Http\Requests\App;
 
 use App\Enums\PostStatus;
+use App\Rules\FutureScheduleDate;
 use App\Rules\MaxImageUpload;
 use App\Rules\ValidHashtag;
 use Illuminate\Foundation\Http\FormRequest;
@@ -35,6 +36,13 @@ class CreatePostRequest extends FormRequest
         'hashtag' => ['nullable', 'string',new ValidHashtag(5)],
         'image' => ['nullable', 'image', 'mimes:jpeg,jpg,png,webp', new MaxImageUpload()],
         'status' => ['required', Rule::in(array_keys(PostStatus::forUserCreation()))],
+        'timezone' => ['nullable', 'string', 'timezone'],
+        'scheduled_at' => [
+            'nullable',
+            'date',
+            new FutureScheduleDate(),
+            'required_if:status,'.PostStatus::SCHEDULED->value,
+        ],
         'enabled' => 'nullable|boolean',
         'featured' => 'nullable|boolean',
         ];

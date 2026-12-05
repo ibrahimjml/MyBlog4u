@@ -2,7 +2,7 @@
 
 namespace App\Observers;
 
-use App\Actions\Blog\DeletePostAction;
+use App\Actions\Blog\PurgePostAction;
 use App\Events\ActiveSessionActivityEvent;
 use App\Helpers\CleanupNotifications;
 use App\Models\Post;
@@ -46,7 +46,7 @@ class UserObserver
     public function deleting(User $user): void
     {
         DB::transaction(function () use ($user) {
-            $user->post->each(fn ($post) => app(DeletePostAction::class)->execute($post));
+            $user->post->each(fn ($post) => app(PurgePostAction::class)->execute($post));
 
             $user->notifications()->delete();
             CleanupNotifications::deleteRelatedNotifications($user);

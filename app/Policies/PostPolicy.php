@@ -38,6 +38,10 @@ class PostPolicy
 
     public function view(?User $user, Post $post): bool
     {
+       if ($post->trashed_at !== null) {
+           return false;
+       }
+
        if ($post->user?->is_blocked) {
            return false;
        }
@@ -97,6 +101,11 @@ class PostPolicy
     public function delete(User $user, Post $post): bool
     {
       return $user->hasPermission('post.delete') || $user->id === $post->user_id;
+    }
+
+    public function restore(User $user, Post $post): bool
+    {
+      return $user->id === $post->user_id;
     }
 
 }

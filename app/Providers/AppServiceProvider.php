@@ -29,8 +29,10 @@ use App\Services\User\ActiveSessionService;
 use App\Services\User\TrustedDeviceService;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Cache\RateLimiting\Limit;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -39,6 +41,8 @@ class AppServiceProvider extends ServiceProvider
    */
   public function register(): void
   {
+    $this->registerTelescopeInLocalDev(); // register the provider of telescope while on local dev 
+
     $this->app->singleton(Sitemap::class);
     $this->app->alias(Sitemap::class, 'sitemap');
 
@@ -87,12 +91,37 @@ class AppServiceProvider extends ServiceProvider
    */
   public function boot(): void
   {
-    app(MediaDriverResolver::class)->resolveAndApply();
-    $this->bootEvents();
-    $this->bootBladeDirectives();
-    $this->bootDynamicConfigSmtp();
-    $this->bootDynamicConfigRecaptcha();
-    $this->setGoogleAnalytics();
+
+    $this->loadTelescopeMigrationsOnLocal();            // load migrations files only on local dev 
+    app(MediaDriverResolver::class)->resolveAndApply(); // Media Driver Set Primary driver from admin control panel choosen one 
+    $this->bootEvents();                                // load the Observers Models 
+    $this->bootBladeDirectives();                       // Custom Blade directives
+    $this->bootDynamicConfigSmtp();                     // load the SMTP from database created from control panel admin
+    $this->bootDynamicConfigRecaptcha();                // load google recaptcha created from control panel admin
+    $this->setGoogleAnalytics();                        // load Enable/Disable global Google Analytics GA4 for Admin Panel Dashboard
+    $this->bootRateLimiters();                          // Custom Rate limiters
+  }
+
+  protected function registerTelescopeInLocalDev()
+  {
+    if ($this->app->environment('local') && class_exists(\Laravel\Telescope\TelescopeServiceProvider::class)) {
+        $this->app->register(\Laravel\Telescope\TelescopeServiceProvider::class);
+        $this->app->register(TelescopeServiceProvider::class);
+    }
+  }
+
+  protected function loadTelescopeMigrationsOnLocal()
+  {
+    if ($this->app->environment('local')) {
+        $this->loadMigrationsFrom(database_path('migrations/telescope'));
+    }
+  }
+
+  protected function bootRateLimiters(): void
+  {
+    RateLimiter::for('scheduled-post-publishing', function () {
+      return Limit::perMinute(max(1, (int) config('posts.scheduled_publishing.per_minute', 30)));
+    });
   }
 
 

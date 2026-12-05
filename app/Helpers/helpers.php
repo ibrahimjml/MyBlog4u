@@ -131,4 +131,10 @@ if(! function_exists('resolve_login_type')){
   }
 }
 
+if(! function_exists('user_timezone')){
+  function user_timezone(): \App\Support\UserTimezone {
+    return app(\App\Support\UserTimezone::class);
+  }
+}
+
 }

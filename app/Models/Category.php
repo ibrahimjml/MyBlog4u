@@ -21,7 +21,7 @@ class Category extends Model
     }
     public function posts()
     {
-      return $this->belongsToMany(Post::class,'post_category')->published();
+      return $this->belongsToMany(Post::class,'post_category')->published()->notTrashed();
     }
     public function allPosts()
     {

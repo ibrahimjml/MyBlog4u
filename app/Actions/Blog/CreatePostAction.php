@@ -34,11 +34,12 @@ class CreatePostAction
                 if ($dto->image) {
                     $newimage = $this->uploadImage($dto->image, $imageslug);
                 }
-                $status = $this->resolveStatusAction->handle($dto->status);
+                $status = $this->resolveStatusAction->handle($dto->status, auth()->user());
 
                 $post = Post::create(array_merge($dto->toArray(), [
                     'image_path' => $newimage,
                     'status' => $status,
+                    'scheduled_at' => $status === PostStatus::SCHEDULED ? $dto->scheduledAt : null,
                     'published_at' => $status === PostStatus::PUBLISHED ? now() : null,
                 ]));
 
@@ -57,6 +58,10 @@ class CreatePostAction
             });
 
             DB::afterCommit(function () use ($post) {
+                if ($post->status !== PostStatus::PUBLISHED) {
+                    return;
+                }
+
                 try {
                     event(new PostCreatedEvent($post));
                 } catch (\Throwable $e) {

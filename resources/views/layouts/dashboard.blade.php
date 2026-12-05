@@ -86,6 +86,7 @@
         @yield('content')
       </div>
     </section>
+    <x-undo-post-toast position="bottom-right" /> <!-- rescue deleted post -->
   </main>
   <script>
   const toggleBtn = document.getElementById('toggleSidebar');

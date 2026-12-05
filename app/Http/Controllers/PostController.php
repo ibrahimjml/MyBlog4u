@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Actions\Blog\CreatePostAction;
 use App\Actions\Blog\CreatePostViewAction;
 use App\Actions\Blog\DeletePostAction;
+use App\Actions\Blog\RestorePostAction;
+use App\Actions\Blog\TogglePostStatusAction;
 use App\Actions\Blog\UpdatePostAction;
 use App\DTOs\BlogFilterDTO;
 use App\DTOs\CreatePostDTO;
@@ -35,6 +37,7 @@ class PostController extends Controller
         private CreatePostAction $createPostAction,
         private UpdatePostAction $updatePostAction,
         private DeletePostAction $deletePostAction,
+        private TogglePostStatusAction $togglePostStatusAction,
     ) {
         $this->middleware(['auth', 'verified'])->except(['blogpost', 'viewPost', 'search', 'generateCover']);
     }
@@ -185,16 +188,82 @@ class PostController extends Controller
         $post = Post::whereSlug($slug)->firstOrFail();
         $this->authorize('delete', $post);
 
-        if (! $this->deletePostAction->execute($post)) {
+        $trashed = $this->deletePostAction->execute($post);
+
+        if (! $trashed) {
             toastr()->error('Failed to delete post, please try again', ['timeOut' => 1000]);
 
             return redirect()->route('dashboard.posts');
         }
 
-        toastr()->success('Post deleted successfully', ['timeOut' => 1000]);
+        session()->put('undo_post', [
+            'slug' => $trashed->slug,
+            'title' => $trashed->title,
+            'seconds' => Post::RESCUE_FOR_SECONDS,
+            'expires_at' => now()->addSeconds(Post::RESCUE_FOR_SECONDS)->timestamp,
+        ]);
+
+        toastr()->success('Post deleted. You can undo this for '.Post::RESCUE_FOR_SECONDS.' seconds.', ['timeOut' => 2000]);
 
         return redirect()->route('dashboard.posts');
+    }
 
+    public function restore($slug, RestorePostAction $restorePostAction)
+    {
+        $post = Post::whereSlug($slug)->firstOrFail();
+        $this->authorize('restore', $post);
+
+        $undo = session('undo_post');
+        $expired = ! $undo
+            || ($undo['slug'] ?? null) !== $slug
+            || now()->timestamp >= ($undo['expires_at'] ?? 0);
+
+        if ($expired) {
+            session()->forget('undo_post');
+
+            if (request()->expectsJson()) {
+                return response()->json(['message' => 'Restore window expired.'], 410);
+            }
+
+            toastr()->error('The undo window has expired.', ['timeOut' => 2000]);
+
+            return redirect()->route('dashboard.posts');
+        }
+
+        $restored = $restorePostAction->execute($post);
+        session()->forget('undo_post');
+
+        if (request()->expectsJson()) {
+            return response()->json(['restored' => $restored], $restored ? 200 : 422);
+        }
+
+        if (! $restored) {
+            toastr()->error('This post can no longer be restored.', ['timeOut' => 2000]);
+
+            return redirect()->route('dashboard.posts');
+        }
+
+        toastr()->success('Post restored successfully', ['timeOut' => 1500]);
+
+        return redirect()->route('dashboard.posts');
+    }
+
+    public function toggleStatus($slug)
+    {
+        $post = Post::whereSlug($slug)->firstOrFail();
+        $this->authorize('update', $post);
+
+        $updated = $this->togglePostStatusAction->execute($post);
+
+        if (! $updated) {
+            toastr()->error('This post status cannot be changed.', ['timeOut' => 1500]);
+
+            return redirect()->route('dashboard.posts');
+        }
+
+        toastr()->success('Post status updated to '.$updated->status->label(), ['timeOut' => 1500]);
+
+        return redirect()->route('dashboard.posts');
     }
 
     public function editpost($slug)

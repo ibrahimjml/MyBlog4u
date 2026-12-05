@@ -9,6 +9,7 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
+use Illuminate\Support\Facades\Config;
 
 class FollowingPostCreatedNotification extends Notification
 {
@@ -17,11 +18,13 @@ class FollowingPostCreatedNotification extends Notification
 
     protected $PostedBy;
     protected $post;
-    public function __construct(User $PostedBy,Post $post)
+    protected ?array $channels;
+    public function __construct(User $PostedBy,Post $post,?array $channels = null)
     {
   
         $this->PostedBy = $PostedBy;
         $this->post = $post;
+        $this->channels = $channels;
     }
 
     /**
@@ -31,11 +34,17 @@ class FollowingPostCreatedNotification extends Notification
      */
     public function via(object $notifiable): array
     {
-        $channels = ['database', 'mail'];
+        $channels = $this->channels ?? ['database', 'mail'];
 
-       if (config('broadcasting.enabled') === true) $channels[] = 'broadcast';
-    
-       return $channels;
+        if ((bool) Config::get('broadcasting.enabled') == true) {
+            $channels[] = 'broadcast';
+        }
+
+        if (in_array('broadcast', $channels, true) && (bool) Config::get('broadcasting.enabled') !== true) {
+            $channels = array_values(array_diff($channels, ['broadcast']));
+        }
+
+        return $channels;
     }
 
     /**

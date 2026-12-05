@@ -1,5 +1,10 @@
 @extends('admin.partials.layout')
 @section('title', 'Posts Table | Dashboard')
+
+@push('vite')
+  @vite('resources/js/timezone/timezone.js')
+@endpush
+
 @section('content')
 
 <div class="md:ml-64 ">
@@ -17,7 +22,7 @@
 </div>
  <div class="bg-white shadow rounded-xl overflow-hidden w-7xl mx-4 transform -translate-y-40 ">
 {{-- post table --}}
-<x-tables.table id='' :headers="['#','Username','Image','Title','Body','Status','Hashtags','Categories','Reported','Reports Count','Featured','Likes','Comments','publishedAt','bannedAt','trashedAt','CreatedAt','Actions']" title="Posts Table" >
+<x-tables.table id='' :headers="['#','Username','Image','Title','Body','Status','Hashtags','Categories','Reported','Reports Count','Featured','Likes','Comments','publishedAt','scheduledAt','bannedAt','trashedAt','CreatedAt','Actions']" title="Posts Table" >
       @forelse ($posts as $post)
       <tr class="py-4">
         <td class="p-2"> {{ ($posts->currentPage() - 1) * $posts->perPage() + $loop->iteration }}</td>
@@ -33,6 +38,7 @@
                 "fas fa-circle  mr-2 text-xs",
                 'text-green-600' => $post->status === \App\Enums\PostStatus::PUBLISHED,
                 'text-orange-600' => $post->status === \App\Enums\PostStatus::DRAFT,
+                'text-violet-600' => $post->status === \App\Enums\PostStatus::SCHEDULED,
                 'text-red-600' => $post->status === \App\Enums\PostStatus::BANNED,
                 'text-yellow-500' => $post->status === \App\Enums\PostStatus::PENDING,
           ])></i>
@@ -89,7 +95,7 @@
         </td>
         <td class="p-2">{{$post->likes_count}}</td>
         <td class="p-2">{{$post->totalcomments_count}}</td>
-        @foreach (['published_at', 'banned_at', 'trashed_at'] as $column)
+        @foreach (['published_at', 'scheduled_at', 'banned_at', 'trashed_at'] as $column)
         <td class="p-2">
          {{ $post->$column ? $post->$column->diffForHumans() : '--' }}
         </td>
@@ -117,6 +123,7 @@
 @endsection
 @push('scripts')
 <script>
+document.addEventListener('DOMContentLoaded', () => {
 // open edit model + edit post
 const open = document.getElementById('openModel');
 const route = "{{ route('admin.posts.status', ':id') }}";
@@ -127,8 +134,16 @@ const close = document.getElementById('closeModel');
 
 if (open && buttons && form && close) {
   const statusInput = form.querySelector('[name="status"]');
+  const scheduledInput = form.querySelector('[name="scheduled_at"]');
+  const scheduledWrap = document.getElementById('scheduledAtWrap');
   
   const token = form.querySelector('input[name="_token"]').value;
+
+  const toggleScheduled = () => {
+    scheduledWrap.classList.toggle('hidden', statusInput.value !== 'scheduled');
+  };
+
+  statusInput.addEventListener('change', toggleScheduled);
 
   buttons.forEach(button => {
     button.addEventListener('click', () => {
@@ -138,6 +153,11 @@ if (open && buttons && form && close) {
      
       form.action = route.replace(':id', postId);
       statusInput.value = postStatus;
+      window.AppTimezone.setInputFromUtc(
+        scheduledInput,
+        button.dataset.scheduledUtc || button.dataset.scheduledAt || ''
+      );
+      toggleScheduled();
       postTitle.textContent = postSlug;
 
       open.classList.remove('hidden');
@@ -156,6 +176,8 @@ if (open && buttons && form && close) {
       },
       body: JSON.stringify({
         status: statusInput.value,
+        timezone: window.AppTimezone.timezone,
+        scheduled_at: statusInput.value === 'scheduled' ? scheduledInput.value : null,
       }),
     };
 
@@ -179,5 +201,6 @@ if (open && buttons && form && close) {
     open.classList.add('hidden');
   });
 }
+});
 </script>
 @endpush

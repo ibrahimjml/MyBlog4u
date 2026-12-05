@@ -35,6 +35,16 @@
       ],
     ],
     [
+      'label' => 'Scheduled',
+      'value' => $total_scheduled_posts ?? 0,
+      'icon' => 'fas fa-clock',
+      'tone' => 'bg-violet-50 text-violet-600',
+      'route' => [
+          'url' => route('dashboard.posts') . '?sort=' . PostStatus::SCHEDULED->value,
+          'label' => $total_scheduled_posts > 0 ? 'view my scheduled' : ''
+      ],
+    ],
+    [
       'label' => 'Total likes',
       'value' => $total_likes ?? 0,
       'icon' => 'fas fa-heart',

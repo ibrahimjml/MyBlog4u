@@ -15,6 +15,8 @@ class Post extends Model
 {
   use HasFactory,Searchable;
 
+  public const RESCUE_FOR_SECONDS = 30;
+
   protected $fillable = [
     'title',
     'slug',
@@ -32,6 +34,7 @@ class Post extends Model
     'views',
     'allow_comments',
     'published_at',
+    'scheduled_at',
     'banned_at',
     'trashed_at'
   ];
@@ -42,6 +45,7 @@ class Post extends Model
         'is_pinned' => 'boolean',
         'pinned_at' => 'datetime',  
         'published_at' => 'datetime',  
+        'scheduled_at' => 'datetime',  
         'banned_at' => 'datetime',  
         'trashed_at' => 'datetime',  
         'status' => PostStatus::class
@@ -91,6 +95,11 @@ class Post extends Model
     ];
   }
 
+  public function shouldBeSearchable(): bool
+  {
+    return $this->status === PostStatus::PUBLISHED && $this->trashed_at === null;
+  }
+
   public function is_liked(){
     return $this->likes()->where('user_id',auth()->user()->id)->exists();
   }
@@ -110,7 +119,12 @@ class Post extends Model
   public function scopePublished($query)
   {
     return  $query->where('status', PostStatus::PUBLISHED->value)
+                  ->whereNull('trashed_at')
                   ->whereHas('user', fn ($q) => $q->where('is_blocked', false));
+  }
+  public function scopeNotTrashed($query)
+  {
+    return  $query->whereNull('trashed_at');
   }
   public function scopeDraft($query)
   {
@@ -119,6 +133,17 @@ class Post extends Model
   public function scopePending($query)
   {
     return  $query->where('status', PostStatus::PENDING->value);
+  }
+  public function scopeScheduled($query)
+  {
+    return  $query->where('status', PostStatus::SCHEDULED->value);
+  }
+  public function scopeDue($query)
+  {
+    return  $query->scheduled()
+                  ->notTrashed()
+                  ->whereNotNull('scheduled_at')
+                  ->where('scheduled_at', '<=', now());
   }
   public function getImageUrlAttribute()
 {

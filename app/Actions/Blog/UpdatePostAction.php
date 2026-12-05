@@ -28,8 +28,11 @@ class UpdatePostAction
 
         try {
             DB::transaction(function () use ($post, $dto, &$newImage, &$oldImage) {
-                $status = $this->resolveStatusAction->handle($dto->status);
-                $data = array_merge($dto->toArray(), ['status' => $status]);
+                $status = $this->resolveStatusAction->handle($dto->status, auth()->user());
+                $data = array_merge($dto->toArray(), [
+                    'status' => $status,
+                    'scheduled_at' => $status === PostStatus::SCHEDULED ? $dto->scheduledAt : null,
+                ]);
 
                 if ($dto->removeImage) {
                     DeleteFile::existImage('uploads/'.$oldImage);
@@ -42,11 +45,11 @@ class UpdatePostAction
                     $data['image_path'] = $newImage;
                 }
 
-                if ($dto->status === PostStatus::PUBLISHED && ! $post->published_at) {
-                    $data['published_at'] = now();
-                }
-
-                if ($dto->status !== PostStatus::PUBLISHED) {
+                if ($status === PostStatus::PUBLISHED) {
+                    if (! $post->published_at) {
+                        $data['published_at'] = now();
+                    }
+                } else {
                     $data['published_at'] = null;
                 }
 

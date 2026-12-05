@@ -10,7 +10,9 @@ use App\Http\Requests\App\CreatePostRequest;
 use App\Models\Category;
 use App\Models\Hashtag;
 use App\Models\Post;
+use App\Rules\FutureScheduleDate;
 use App\Services\Admin\PostsService;
+use App\Support\UserTimezone;
 use Illuminate\Http\Request;
 use Illuminate\Support\Fluent;
 use Illuminate\Validation\Rules\Enum;
@@ -55,9 +57,19 @@ class PostsController extends Controller
         $this->authorize('updateAny', $post);
         $fields = $request->validate([
             'status' => ['required', new Enum(PostStatus::class)],
+            'timezone' => ['nullable', 'string', 'timezone'],
+            'scheduled_at' => [
+                'nullable',
+                'date',
+                new FutureScheduleDate($post),
+                'required_if:status,'.PostStatus::SCHEDULED->value,
+            ],
         ]);
         $status = PostStatus::from($fields['status']);
-        $this->getService->updateStatus($post, $status);
+        $scheduledAt = filled($fields['scheduled_at'] ?? null)
+            ? app(UserTimezone::class)->toApp($fields['scheduled_at'])
+            : null;
+        $this->getService->updateStatus($post, $status, $scheduledAt);
 
         return response()->json([
             'updated' => true,

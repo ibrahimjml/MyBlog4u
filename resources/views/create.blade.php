@@ -1,6 +1,9 @@
 <x-layout>
   @push('vite')
-    @vite(['resources/js/tinymce.js'])
+    @vite([
+      'resources/js/tinymce.js',
+      'resources/js/timezone/timezone.js',
+    ])
   @endpush
 
   @php
@@ -203,6 +206,17 @@
                 </select>
               </div>
 
+              <div id="scheduledAtWrap" class="hidden">
+                <label for="scheduled_at" class="{{ $labelClass }}">Publish at</label>
+                <input type="datetime-local" name="scheduled_at" id="scheduled_at"
+                  value="{{ old('scheduled_at') }}" class="{{ $inputClass }}"
+                  data-schedule-input data-max-days="{{ config('posts.max_schedule_days', 30) }}">
+                 <x-timezone-notice class="mb-6" />
+                @error('scheduled_at')
+                  <p class="{{ $errorClass }}">{{ $message }}</p>
+                @enderror
+              </div>
+
               <div>
                 <p class="{{ $labelClass }}">Allow comments</p>
                 <x-toggle name="enabled" :checked="old('enabled')" value="1" label="Let users reply to this post" />
@@ -302,6 +316,22 @@
         imagePreview.src = '#';
         imageContainer.classList.add('hidden');
       });
+    </script>
+
+    <script>
+      (function () {
+        const statusSelect = document.getElementById('status');
+        const scheduledWrap = document.getElementById('scheduledAtWrap');
+
+        if (!statusSelect || !scheduledWrap) return;
+
+        const toggleScheduled = () => {
+          scheduledWrap.classList.toggle('hidden', statusSelect.value !== 'scheduled');
+        };
+
+        statusSelect.addEventListener('change', toggleScheduled);
+        toggleScheduled();
+      })();
     </script>
 
     <script>

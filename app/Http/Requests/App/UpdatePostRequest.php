@@ -3,6 +3,8 @@
 namespace App\Http\Requests\App;
 
 use App\Enums\PostStatus;
+use App\Models\Post;
+use App\Rules\FutureScheduleDate;
 use App\Rules\ValidHashtag;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -24,6 +26,8 @@ class UpdatePostRequest extends FormRequest
      */
     public function rules(): array
     {
+        $post = Post::whereSlug($this->route('slug'))->first();
+
         return [
 
         'title' => 'nullable|string|regex:/^[A-Za-z0-9\s]+$/|max:70|min:6',
@@ -35,6 +39,13 @@ class UpdatePostRequest extends FormRequest
         'image' => 'sometimes|image|mimes:jpg,png,jpeg,webp|max:5120',
         'remove_image' => 'sometimes|nullable|boolean',
         'status' => ['required', Rule::in(array_keys(PostStatus::forUserCreation()))],
+        'timezone' => ['nullable', 'string', 'timezone'],
+        'scheduled_at' => [
+            'nullable',
+            'date',
+            new FutureScheduleDate($post),
+            'required_if:status,'.PostStatus::SCHEDULED->value,
+        ],
         'enabled' => 'sometimes|nullable|boolean',
         'featured' => 'sometimes|nullable|boolean'
         ];

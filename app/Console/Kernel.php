@@ -5,6 +5,7 @@ namespace App\Console;
 use App\Models\RevokedBrowserSession;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
+use Illuminate\Support\Facades\Config;
 
 class Kernel extends ConsoleKernel
 {
@@ -15,7 +16,16 @@ class Kernel extends ConsoleKernel
     {
         $schedule->command('backup:dbbackup')->daily();
         $schedule->command('backup:cleanup --days=7')->weekly();
+        $schedule->command('posts:publish-scheduled')
+            ->everyMinute()
+            ->withoutOverlapping(10)
+            ->onOneServer();
         $schedule->command('model:prune', ['--model' => [RevokedBrowserSession::class]])->monthlyOn(1, '12:00');
+       
+        if(app()->isLocal() && (bool) Config::get('telescope.enabled')){
+            $schedule->command('telescope:prune')->daily();
+        }
+        
     }
 
     /**

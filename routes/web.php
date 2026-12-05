@@ -58,11 +58,16 @@ Route::get('/post/edit/{slug}', 'editpost')
    ->middleware('password.confirm')
    ->name('edit.post');
 Route::put('/post/update/{slug}', 'update')
-   ->middleware('password.confirm')
-   ->name('update.post');
+    ->middleware('password.confirm')
+    ->name('update.post');
+Route::put('/post/{slug}/status', 'toggleStatus')
+    ->middleware('password.confirm')
+    ->name('toggle.post.status');
 Route::delete('/post/{slug}', 'delete')
    ->middleware('password.confirm')
    ->name('delete.post');
+Route::post('/post/{slug}/restore', 'restore')
+   ->name('restore.post');
 });
 //recent posts page by hashtag
 Route::get('/hashtag/{hashtag:name}', HashtagController::class)->name('viewhashtag');

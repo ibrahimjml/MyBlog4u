@@ -2,6 +2,7 @@
 
 namespace App\Observers;
 
+use App\Actions\Blog\DeleteNotificationIfPostUnpublished;
 use App\Events\ActiveSessionActivityEvent;
 use App\Models\Post;
 use App\Services\ClearCacheService;
@@ -35,6 +36,8 @@ class PostObserver
 
     public function updated(Post $post)
     {
+        app(DeleteNotificationIfPostUnpublished::class)->handle($post);
+
         app(ClearCacheService::class)->clearPostCaches($post);
 
         ActiveSessionActivityEvent::dispatchForCurrentUser();

@@ -26,6 +26,7 @@ class DashboardController extends Controller
     $totalPendingPosts   = $request->user()->posts()->pending()->count();
     $totalPublishedPosts = $request->user()->posts()->published()->count();
     $totalDraftPosts     = $request->user()->posts()->draft()->count();
+    $totalScheduledPosts = $request->user()->posts()->scheduled()->count();
 
     return view('dashboard.overview', $this->sharedData([
       'total_likes'           => $totallikes,
@@ -33,6 +34,7 @@ class DashboardController extends Controller
       'total_pending_posts'   => $totalPendingPosts,
       'total_published_posts' => $totalPublishedPosts,
       'total_draft_posts'     => $totalDraftPosts,
+      'total_scheduled_posts' => $totalScheduledPosts,
     ]));
   }
 

@@ -134,6 +134,7 @@ class PostBuilder extends Builder
             'banned' => $this->filterByStatus(PostStatus::BANNED),
             'draft' => $this->filterByStatus(PostStatus::DRAFT),
             'pending' => $this->filterByStatus(PostStatus::PENDING),
+            'scheduled' => $this->filterByStatus(PostStatus::SCHEDULED),
             default => $this->latest(),
         };
 
@@ -148,6 +149,7 @@ class PostBuilder extends Builder
             'published' => $this->filterByStatus(PostStatus::PUBLISHED),
             'draft' => $this->filterByStatus(PostStatus::DRAFT),
             'pending' => $this->filterByStatus(PostStatus::PENDING),
+            'scheduled' => $this->filterByStatus(PostStatus::SCHEDULED),
             default => $this->latest(),
         };
 

@@ -12,6 +12,7 @@ export default defineConfig({
               'resources/js/profile-card.js',
               'resources/js/blog-filter.js',
               'resources/js/twofactor/twofactor.js',
+              'resources/js/timezone/timezone.js',
               'resources/css/custom/auth-animate.css'
               ],
       refresh: true,

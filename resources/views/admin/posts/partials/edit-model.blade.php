@@ -22,6 +22,13 @@
 <option value="{{$status->value}}">{{$status->name}}</option>
 @endforeach  
 </select>     
+
+<div id="scheduledAtWrap" class="mt-4 hidden">
+  <label for="scheduled_at" class="block text-sm font-medium text-gray-700 mb-1">Publish at:</label>
+  <input type="datetime-local" name="scheduled_at" id="scheduled_at"
+    class="pl-3 w-64 border-2 text-blueGray-500 text-sm rounded-lg p-2.5"
+    data-schedule-input data-max-days="{{ config('posts.max_schedule_days', 30) }}">
+</div>
   <!-- Modal Footer -->
         <div class="flex justify-end items-center pt-4">
             <button type="submit" class="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">

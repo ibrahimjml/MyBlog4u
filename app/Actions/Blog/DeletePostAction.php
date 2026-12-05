@@ -2,36 +2,27 @@
 
 namespace App\Actions\Blog;
 
-use App\Actions\DeletePostNotificationsAction;
+use App\Jobs\DeletePostContentJob;
 use App\Models\Post;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 class DeletePostAction
 {
-    public function __construct(
-        private DeletePostImageAction $deletePostImageAction,
-        private DeletePostNotificationsAction $deletePostNotificationsAction,
-        private DeleteEmbeddedPostAction $deleteEmbeddedPostAction,
-    ) {
-    }
-
-    public function execute(Post $post): bool
+    /**
+     * Mark the post as trashed and queue its permanent removal after the rescue window ended.
+     */
+    public function execute(Post $post): ?Post
     {
         try {
-            DB::transaction(function () use ($post) {
-                $this->deletePostImageAction->execute($post);
-                $this->deletePostNotificationsAction->execute($post);
-                $this->deleteEmbeddedPostAction->execute($post);
+            $post->forceFill(['trashed_at' => now()])->save();
 
-                $post->delete();
-            });
+            DeletePostContentJob::dispatch($post->getKey())
+                ->delay(now()->addSeconds(Post::RESCUE_FOR_SECONDS));
 
-            return true;
+            return $post->refresh();
         } catch (\Throwable $e) {
-            Log::error('Error deleting post ID '.$post->id.': '.$e->getMessage());
-
-            return false;
+            Log::error('Error trashing post ID '.$post->id.': '.$e->getMessage());
+            return null;
         }
     }
 }

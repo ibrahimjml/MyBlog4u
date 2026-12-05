@@ -15,9 +15,11 @@
   </main>
 
   <x-search-list /> <!-- search-list -->
+  <x-undo-post-toast position="bottom-right" /> <!-- rescue deleted post -->
 
   <x-footer />
   {!! $footer_scripts ?? '' !!}  <!-- custom admin footer scripts -->
   <x-scripts />
+
 </body>
 </html>

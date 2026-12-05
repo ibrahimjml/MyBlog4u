@@ -4,6 +4,8 @@ namespace App\DTOs;
 
 use App\Enums\PostStatus;
 use App\Http\Requests\App\CreatePostRequest as AppCreateRequest;
+use App\Support\UserTimezone;
+use Carbon\CarbonInterface;
 use Illuminate\Http\UploadedFile;
 
 class CreatePostDTO
@@ -17,8 +19,9 @@ class CreatePostDTO
        public readonly int $userId,
        public readonly ?string $hashtags, 
        public readonly array $categories,
-       public readonly ?bool $isFeatured = false,
        public readonly PostStatus $status,
+       public readonly ?bool $isFeatured = false,
+       public readonly ?CarbonInterface $scheduledAt = null,
     ){}
 
     public static function fromAppRequest(AppCreateRequest $request): CreatePostDTO
@@ -28,6 +31,9 @@ class CreatePostDTO
         $allowComments = $request->boolean('enabled');
         $featured = $request->boolean('featured');
         $status = PostStatus::from($request->validated('status'));
+        $scheduledAt = $request->filled('scheduled_at')
+            ? app(UserTimezone::class)->toApp($request->validated('scheduled_at'))
+            : null;
        
         return new self(
            title: $title,
@@ -40,6 +46,7 @@ class CreatePostDTO
            hashtags: $request->filled('hashtag') ? $request->validated('hashtag') : null,
            categories: $request->validated('categories') ?? [],
            isFeatured: $featured,
+           scheduledAt: $scheduledAt,
        );
     }
     public function toArray()
@@ -52,6 +59,7 @@ class CreatePostDTO
         'user_id'        => $this->userId,
         'is_featured'    => $this->isFeatured,
         'status'          => $this->status,
-    ];
+        'scheduled_at'   => $this->scheduledAt,
+      ];
     }
 }
