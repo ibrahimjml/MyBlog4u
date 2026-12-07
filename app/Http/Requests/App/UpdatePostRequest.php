@@ -5,6 +5,7 @@ namespace App\Http\Requests\App;
 use App\Enums\PostStatus;
 use App\Models\Post;
 use App\Rules\FutureScheduleDate;
+use App\Rules\NoEmbeddedEditorImages;
 use App\Rules\ValidHashtag;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -32,7 +33,7 @@ class UpdatePostRequest extends FormRequest
 
         'title' => 'nullable|string|regex:/^[A-Za-z0-9\s]+$/|max:70|min:6',
         'short_excerpt' => 'required|string|max:200|min:10',
-        'description' => 'required|string',
+        'description' => ['required', 'string', new NoEmbeddedEditorImages],
         'categories' => 'sometimes|nullable|array|min:1|max:4', 
         'categories.*' => 'integer|exists:categories,id',
         'hashtag' => ['nullable', 'string', new ValidHashtag(5)],

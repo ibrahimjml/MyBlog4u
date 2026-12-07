@@ -2,10 +2,10 @@
 
 namespace App\Actions\Blog;
 
+use App\Helpers\EditorImagePath;
 use App\Models\Post;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 
 class DeleteEmbeddedPostAction
 {
@@ -17,13 +17,13 @@ class DeleteEmbeddedPostAction
 
         libxml_use_internal_errors(true);
 
-        $dom = new \DOMDocument();
+        $dom = new \DOMDocument;
         $dom->loadHTML($post->description);
 
         foreach ($dom->getElementsByTagName('img') as $img) {
-            $path = $this->resolveStoragePath($img->getAttribute('src'));
+            $path = EditorImagePath::fromUrl($img->getAttribute('src'));
 
-            if ($path === '') {
+            if ($path === null) {
                 continue;
             }
 
@@ -37,16 +37,5 @@ class DeleteEmbeddedPostAction
         }
 
         libxml_clear_errors();
-    }
-
-    private function resolveStoragePath(string $src): string
-    {
-        $path = ltrim((string) parse_url($src, PHP_URL_PATH), '/');
-
-        if (media_driver() === 'public' && Str::startsWith($path, 'storage/')) {
-            $path = Str::after($path, 'storage/');
-        }
-
-        return $path;
     }
 }

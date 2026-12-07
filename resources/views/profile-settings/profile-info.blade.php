@@ -4,7 +4,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/css/intlTelInput.css" />
 @endpush
 @push('vite')
-  @vite(['resources/js/tinymce.js'])
+  @vite(['resources/js/editor/tinymce.js'])
 @endpush
 
 @php
@@ -32,7 +32,10 @@
     <p class="mt-1 text-sm text-muted-foreground">Manage how you appear across the platform.</p>
   </header>
 
-  <form id="phone-form" action="{{ route('update.info') }}" method="POST" enctype="multipart/form-data" class="mt-6">
+  <form id="phone-form" action="{{ route('update.info') }}" method="POST" enctype="multipart/form-data"
+    data-editor-image-max-width="{{ \App\Helpers\EditorImageSettings::maxWidth() }}"
+    data-editor-image-max-height="{{ \App\Helpers\EditorImageSettings::maxHeight() }}"
+    data-editor-image-max-mb="{{ image_upload_size() }}" class="mt-6">
     @csrf
     @method('PUT')
 

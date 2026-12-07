@@ -13,7 +13,9 @@ class Comment extends Model
     protected $fillable =[
      'user_id','post_id','parent_id','content','replies_count'
     ];
-    
+
+    protected $hidden = [ 'parent' ];
+
     public function uniqueIds(): array
     {
         return ['uuid'];

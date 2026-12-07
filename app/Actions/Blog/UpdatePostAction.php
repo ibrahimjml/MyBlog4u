@@ -28,7 +28,7 @@ class UpdatePostAction
 
         try {
             DB::transaction(function () use ($post, $dto, &$newImage, &$oldImage) {
-                $status = $this->resolveStatusAction->handle($dto->status, auth()->user());
+                $status = $this->resolveStatusAction->handle($dto->status, auth()->user(), $post->status);
                 $data = array_merge($dto->toArray(), [
                     'status' => $status,
                     'scheduled_at' => $status === PostStatus::SCHEDULED ? $dto->scheduledAt : null,

@@ -71,6 +71,48 @@
                 
                 </div>
             </div>
+            {{-- rich text editor image settings --}}
+            <h6 class="text-blueGray-400 text-sm mt-6 mb-2 font-bold uppercase">
+              Rich Text Editor Images (TinyMCE)
+            </h6>
+            <div class="rounded-lg p-5 w-full mt-3 border-2 border-gray-300">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="md:col-span-2">
+                  <p class="text-lg font-bold mb-1"><i class="fas fa-folder mr-2"></i>Storage directory</p>
+                  <input type="text" name="editor_image_directory"
+                    value="{{ $settings['editor_image_directory'] ?? \App\Helpers\EditorImageSettings::DEFAULT_DIRECTORY }}"
+                    class="w-full rounded border border-gray-300 p-2.5 text-sm">
+                  <p class="text-xs text-blueGray-400 mt-1">
+                    Base folder inside the media disk. Post uploads are stored under
+                    <code>{directory}/{post-slug}</code>.
+                  </p>
+                </div>
+                <div>
+                  <p class="text-lg font-bold mb-1"><i class="fas fa-arrows-alt-h mr-2"></i>Max width (px)</p>
+                  <input type="number" min="1" name="editor_image_max_width"
+                    value="{{ $settings['editor_image_max_width'] ?? \App\Helpers\EditorImageSettings::maxWidth() }}"
+                    class="w-full rounded border border-gray-300 p-2.5 text-sm">
+                </div>
+                <div>
+                  <p class="text-lg font-bold mb-1"><i class="fas fa-arrows-alt-v mr-2"></i>Max height (px)</p>
+                  <input type="number" min="1" name="editor_image_max_height"
+                    value="{{ $settings['editor_image_max_height'] ?? \App\Helpers\EditorImageSettings::maxHeight() }}"
+                    class="w-full rounded border border-gray-300 p-2.5 text-sm">
+                </div>
+                <div>
+                  <p class="text-lg font-bold mb-1"><i class="fas fa-expand mr-2"></i>Source max width (px)</p>
+                  <input type="number" min="0" name="editor_image_source_max_width"
+                    value="{{ $settings['editor_image_source_max_width'] ?? \App\Helpers\EditorImageSettings::sourceMaxWidth() }}"
+                    class="w-full rounded border border-gray-300 p-2.5 text-sm">
+                </div>
+                <div>
+                  <p class="text-lg font-bold mb-1"><i class="fas fa-expand mr-2"></i>Source max height (px)</p>
+                  <input type="number" min="0" name="editor_image_source_max_height"
+                    value="{{ $settings['editor_image_source_max_height'] ?? \App\Helpers\EditorImageSettings::sourceMaxHeight() }}"
+                    class="w-full rounded border border-gray-300 p-2.5 text-sm">
+                </div>
+              </div>
+            </div>
              @can('imageoptimization.update')
             <button
               class="block bg-green-500 ml-auto mt-2 w-fit text-white active:bg-gray-600 font-bold uppercase text-xs px-4 py-2 rounded shadow hover:shadow-md outline-none focus:outline-none mr-1 ease-linear transition-all duration-150"

@@ -13,8 +13,5 @@
 <script src="{{asset('js/fetchsavedpost.js')}}"></script>
 @endif
 @endauth
-@if(Route::is(['edit.post','createpage']))
-<script src="{{asset('js/hashtagsUI.js')}}" defer></script>
-@endif
 
 @stack('scripts')

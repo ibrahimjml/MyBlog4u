@@ -177,7 +177,21 @@ class PostController extends Controller
         $this->authorize('create', Post::class);
 
         $dto = CreatePostDTO::fromAppRequest($request);
-        $this->createPostAction->execute($dto);
+        $post = $this->createPostAction->execute($dto);
+
+        if ($request->expectsJson()) {
+            if (! $post) {
+                return response()->json([
+                    'message' => 'Unable to create the post. Please try again.',
+                ], 422);
+            }
+
+            return response()->json([
+                'message' => 'Post created successfully.',
+                'redirect' => route('dashboard.posts'),
+            ]);
+        }
+
         toastr()->success('posted successfuly', ['timeOut' => 1000]);
 
         return redirect()->route('dashboard.posts');
@@ -289,7 +303,20 @@ class PostController extends Controller
         $this->authorize('update', $post);
 
         $dto = UpdatePostDTO::fromAppRequest($request, $post);
-        $this->updatePostAction->execute($post, $dto);
+        $updated = $this->updatePostAction->execute($post, $dto);
+
+        if ($request->expectsJson()) {
+            if (! $updated) {
+                return response()->json([
+                    'message' => 'Unable to update the post. Please try again.',
+                ], 422);
+            }
+
+            return response()->json([
+                'message' => 'Post updated successfully.',
+                'redirect' => route('dashboard.posts'),
+            ]);
+        }
 
         toastr()->success('Post updated successfully', ['timeOut' => 1000]);
 

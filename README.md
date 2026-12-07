@@ -28,7 +28,7 @@ MyBlog4u is a scalable, production-ready social networking platform comes with a
   - **Nested Comments and Mentions:** Multi level comments, with @username mentions.
   - **Follow System:** Insta style, follow creators, accept followers, requested followers.
   - **Profile Visiblity:** Switch between public and private only creators with accepted follow can access posts.
-  - **Activity Section:** Track the creator history comments, replies, mentions, posted.
+  - **Activity Section:** Track the creator history commented, replied, mentioned, posted, liked, followed.
   - **Reports:** Creators can report articles,comments,profiles based on selecting reasons or typing new reason. 
 
 ### 👤 Creator Dashboard and Editor
@@ -38,8 +38,11 @@ MyBlog4u is a scalable, production-ready social networking platform comes with a
   - **Media Integration:** By TinyMCE creators can upload multiple images into arcticle editable and deletable with image zoom preview.
   - **Hashtags and Categories** Creators can write new up to 4 hashtags on article or select most popular if exists, and choose one category.
   - **Articles Submission:** Creators can create publish article to public, or save draft articles with private visibility. toggle visibility on comments thread.
+  - **Schedule For Later:** Creators can schedule their posts for later, with auto detect user timezone.
+  - **Auto Save Mode:** Auto Save keeps your title, body, tags, and other fields safe as you type and restores them when you come back. Without it, leaving the page before pressing Save will lose your work.
+  - **Restore Post:** while deleting post, you can still able to undo restore for 30 seconds, after that will be deleted.  
 
-### 🤖 Web Scraping
+### 🤖 Web and RSS Scraping
   
   - **Scraping Sources:** Add unlimited sources with data type web/rss switch, automatically detects article links, detect old articles to delete, automating logs scraping detection,  and extracting OpenGraph data (Title, Image, description Category).
   - **Background Cron:** Running Crawl in background with laravel queues with scraping frequency (15min, 2 hrs, 24 hrs ..etc ).

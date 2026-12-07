@@ -2,58 +2,44 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Support\Str;
-use Illuminate\Http\Request;
+use App\Helpers\DeleteFile;
+use App\Http\Requests\App\DeleteEditorImageRequest;
+use App\Http\Requests\App\UploadEditorImageRequest;
+use App\Traits\ImageUploadTrait;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 
 class TinyMCEController extends Controller
 {
-  public function uploadImage(Request $request)
-  {
-    try {
-      $request->validate([
-          'tiny-image' => 'required|image|mimes:jpeg,png,jpg,gif,svg|max:5120', 
-      ]);
-  } catch (\Exception $e) {
-      return response()->json([
-          'error' => 'Image is too large. Max size is 5MB.',
-      ], 422);
-  }
+    use ImageUploadTrait;
 
-      if ($request->hasFile('tiny-image')) {
-          $file = $request->file('tiny-image');
-          $filename = 'TinyMCE'.'.'.Str::random(15) . '.' . $file->getClientOriginalExtension();
-          
-          $path = $file->storeAs('images', $filename, media_driver());
-          $url = Storage::disk(media_driver())->url($path);
+    public function uploadImage(UploadEditorImageRequest $request)
+    {
+        try {
+            $path = $this->uploadEditorImage(
+                $request->file('tiny-image'),
+                $request->integer('width'),
+                $request->integer('height'),
+            );
+        } catch (\Throwable $e) {
+            Log::error('TinyMCE image upload failed: '.$e->getMessage());
 
-          return response()->json([
-            'location' => $url 
+            return response()->json([
+                'error' => 'Unable to process the uploaded image.',
+            ], 422);
+        }
+
+        return response()->json([
+            'location' => Storage::disk(media_driver())->url($path),
         ]);
-      }
-
-      return response()->json(['error' => 'Upload failed'], 500);
-  }
-
-  public function deleteImage(Request $request)
-{
-    $src = $request->input('image');
-
-    if (!$src) return response()->json(['message' => 'No image provided'], 400);
-
-    $path = parse_url($src, PHP_URL_PATH); 
-    
-     if (media_driver() === 'public') {
-    $path = str_replace('/storage/', '', $path); 
-     }
-
-    if (Storage::disk(media_driver())->exists($path)) {
-        Storage::disk(media_driver())->delete($path);
-    
-        return response()->json(['message' => 'Image deleted']);
     }
 
-    return response()->json(['message' => 'Image not found'], 404);
-}
+    public function deleteImage(DeleteEditorImageRequest $request)
+    {
+        if (! DeleteFile::deleteEditorImage($request->validated('image'))) {
+            return response()->json(['message' => 'Image not found'], 404);
+        }
+
+        return response()->json(['message' => 'Image deleted']);
+    }
 }

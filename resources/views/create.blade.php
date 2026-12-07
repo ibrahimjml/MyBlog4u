@@ -1,7 +1,7 @@
 <x-layout>
   @push('vite')
     @vite([
-      'resources/js/tinymce.js',
+      'resources/js/post/post.js',
       'resources/js/timezone/timezone.js',
     ])
   @endpush
@@ -34,7 +34,11 @@
     <div class="grid gap-6 lg:grid-cols-3">
       <div class="lg:col-span-2">
         <form id="postForm" action="{{ route('create') }}" method="POST" enctype="multipart/form-data"
-          class="space-y-6">
+          data-post-mode="create"
+          data-auto-save-mode="true"
+          data-editor-image-max-width="{{ \App\Helpers\EditorImageSettings::maxWidth() }}"
+          data-editor-image-max-height="{{ \App\Helpers\EditorImageSettings::maxHeight() }}"
+          data-editor-image-max-mb="{{ image_upload_size() }}" class="space-y-6">
           @csrf
 
           {{-- Post details --}}
@@ -51,7 +55,7 @@
             <div class="space-y-5">
               <div>
                 <label for="title" class="{{ $labelClass }}">Title <span class="text-primary">*</span></label>
-                <input id="title" type="text" name="title" value="{{ old('title') }}" required
+                <input id="title" type="text" name="title" value="{{ old('title') }}" 
                   class="{{ $inputClass }}" placeholder="A clear, specific headline">
                 @error('title')
                   <p class="{{ $errorClass }}">{{ $message }}</p>
@@ -60,7 +64,7 @@
 
               <div>
                 <label for="short_excerpt" class="{{ $labelClass }}">Short excerpt <span class="text-primary">*</span></label>
-                <textarea id="short_excerpt" name="short_excerpt" rows="4" required class="{{ $inputClass }}"
+                <textarea id="short_excerpt" name="short_excerpt" rows="4"  class="{{ $inputClass }}"
                   placeholder="One or two sentences that appear on cards and previews">{{ old('short_excerpt') }}</textarea>
                 @error('short_excerpt')
                   <p class="{{ $errorClass }}">{{ $message }}</p>
@@ -283,39 +287,6 @@
   @push('scripts')
     <script>
       window.initialTags = @json($initialTags ?? []);
-    </script>
-
-    <script>
-      const imageSelected = document.getElementById('imageSelected');
-      const imagePreview = document.getElementById('imagePreview');
-      const imageContainer = document.getElementById('imageContainer');
-      const cancelPreview = document.getElementById('cancelPreview');
-      const fileSize = document.getElementById('fileSize');
-
-      imageSelected.addEventListener('change', (event) => {
-        const file = event.target.files[0];
-
-        if (file) {
-          const reader = new FileReader();
-
-          reader.onload = (eo) => {
-            imagePreview.src = eo.target.result;
-            imageContainer.classList.remove('hidden');
-            fileSize.textContent = `${(file.size / (1024 * 1024)).toFixed(2)} MB / {{ image_upload_size() }} MB`;
-          };
-
-          reader.readAsDataURL(file);
-        } else {
-          imagePreview.src = '#';
-          imageContainer.classList.add('hidden');
-        }
-      });
-
-      cancelPreview.addEventListener('click', () => {
-        imageSelected.value = '';
-        imagePreview.src = '#';
-        imageContainer.classList.add('hidden');
-      });
     </script>
 
     <script>

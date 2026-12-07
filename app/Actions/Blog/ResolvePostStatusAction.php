@@ -10,9 +10,13 @@ use Illuminate\Support\Facades\Gate;
 
 class ResolvePostStatusAction
 {
-  public function handle(PostStatus $status, ?User $author = null): PostStatus
+  public function handle(PostStatus $status, ?User $author = null, ?PostStatus $currentStatus = null): PostStatus
   {
     $author ??= auth()->user();
+
+    if ($currentStatus === $status) {
+      return $status;
+    }
 
     return match ($status) {
       PostStatus::DRAFT => PostStatus::DRAFT,

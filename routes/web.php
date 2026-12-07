@@ -82,8 +82,14 @@ Route::get('/c/{page:slug}', [CustomPageController::class, 'show'])->name('custo
 
 
 // Rich editor handle upload
-Route::post('/upload-image', [TinyMCEController::class, 'uploadImage'])->name('tinymce.upload');
-Route::post('/image-delete', [TinyMCEController::class, 'deleteImage'])->name('tinymce.delete');
+Route::middleware(['auth', 'verified', CheckIfBlocked::class])->group(function () {
+    Route::post('/upload-image', [TinyMCEController::class, 'uploadImage'])
+        ->middleware('throttle:10,1')
+        ->name('tinymce.upload');
+    Route::post('/image-delete', [TinyMCEController::class, 'deleteImage'])
+        ->middleware('throttle:60,1')
+        ->name('tinymce.delete');
+});
 // user dashboard
 Route::controller(DashboardController::class)
     ->prefix('dashboard')
