@@ -35,10 +35,10 @@
       'count' => $user->followings_count,
     ],
     [
-      'label' => 'Bookmarks',
+      'label' => 'My library',
       'icon' => 'fas fa-bookmark',
-      'url' => route('bookmarks'),
-      'active' => request()->routeIs('bookmarks'),
+      'url' => route('library-list.index'),
+      'active' => request()->routeIs('library-list.index', 'dashboard.library.show'),
     ],
     [
       'label' => 'Settings',

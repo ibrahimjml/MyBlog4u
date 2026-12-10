@@ -39,9 +39,9 @@
               onclick="@redirectUrl(fn() => route('createpage'))"><i class="fas fa-pen" aria-hidden="true"></i>Write a post</div>
             <div class="search-list-item" role="option" data-value="Blog"
               onclick="window.location.href='{{ route('blog') }}'"><i class="fas fa-image" aria-hidden="true"></i>Blog</div>
-            <div class="search-list-item" role="option" data-value="Bookmarks"
-              onclick="@redirectUrl(fn() => route('bookmarks'))"><i class="far fa-bookmark"
-                aria-hidden="true"></i>Bookmarks</div>
+            <div class="search-list-item" role="option" data-value="My Library"
+              onclick="@redirectUrl(fn() => route('library-list.index'))"><i class="far fa-bookmark"
+                aria-hidden="true"></i>My Library</div>
             <a class="search-list-item" role="option" data-value="Latest News" href="{{ route('news') }}"
               rel="nofollow"><i class="fas fa-rss" aria-hidden="true"></i>Latest News</a>
             <div class="search-list-item" role="option" data-value="Profile"

@@ -3,6 +3,7 @@
 namespace App\Actions\TwoFactor;
 
 use App\Actions\ActiveSession\CreateActiveSessionAction;
+use App\Actions\BookmarkList\MigrateGuestBookmarksAction;
 use App\Contracts\Services\TrustedDeviceService as TrustedDeviceContract;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -14,6 +15,7 @@ class FinishTwoFactorChallengeAction
         protected TrustedDeviceContract $trustedDevices,
         protected CompleteTwoFactorLoginAction $completeChallenge,
         protected CreateActiveSessionAction $createActiveSession,
+        protected MigrateGuestBookmarksAction $migrateGuestBookmarks,
     ) {
     }
 
@@ -23,6 +25,7 @@ class FinishTwoFactorChallengeAction
 
         $this->completeChallenge->handle($user, $remember);
         $this->createActiveSession->create($request);
+        $this->migrateGuestBookmarks->execute($user);
 
         $response = redirect()->intended(
             $user->is_admin ? route('admin.panel') : route('home')

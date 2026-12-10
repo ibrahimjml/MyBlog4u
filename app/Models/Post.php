@@ -85,6 +85,14 @@ class Post extends Model
   {
     return $this->hasMany(PostReport::class);
   }
+
+  public function lists()
+ {
+    return $this->belongsToMany(BookmarkList::class, 'bookmarklist_post', 'post_id', 'list_id')
+        ->withPivot('note')
+        ->withTimestamps();
+ }
+
   public function toSearchableArray()
   {
     return [

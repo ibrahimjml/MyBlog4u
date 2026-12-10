@@ -121,6 +121,7 @@ if(! function_exists('infinite_scroll_response')){
         'hasMore' => $items->hasMorePages(),
         'nextPage' => $items->hasMorePages() ? $items->currentPage() + 1 : null
     ], $extra));
+  }
 }
 
 if(! function_exists('resolve_login_type')){
@@ -137,4 +138,45 @@ if(! function_exists('user_timezone')){
   }
 }
 
+if(! function_exists('auth_bookmarked_post_ids')){
+  /**
+   * Post ids saved in any of the authenticated user's lists (one query per request).
+   *
+   * @return array<int, int>
+   */
+  function auth_bookmarked_post_ids(): array {
+    static $ids = null;
+
+    if ($ids !== null) {
+      return $ids;
+    }
+
+    if (! auth()->check()) {
+      return $ids = [];
+    }
+
+    $ids = \Illuminate\Support\Facades\DB::table('bookmarklist_post')
+      ->join('bookmarklists', 'bookmarklists.list_id', '=', 'bookmarklist_post.list_id')
+      ->where('bookmarklists.user_id', auth()->id())
+      ->distinct()
+      ->pluck('bookmarklist_post.post_id')
+      ->map(fn ($id) => (int) $id)
+      ->all();
+
+    return $ids;
+  }
+}
+
+if(! function_exists('is_post_saved')){
+  function is_post_saved(int|string $postId): bool {
+    $postId = (int) $postId;
+
+    if (auth()->check()) {
+      return in_array($postId, auth_bookmarked_post_ids(), true);
+    }
+
+    $sessionIds = array_map('intval', session('saved-to', []));
+
+    return in_array($postId, $sessionIds, true);
+  }
 }

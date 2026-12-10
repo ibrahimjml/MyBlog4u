@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\CustomPageController;
 use App\Http\Controllers\Admin\Scraping\ScrapSettingController;
+use App\Http\Controllers\BookmarkListController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\HashtagController;
@@ -18,6 +19,7 @@ use App\Http\Controllers\TinyMCEController;
 use App\Http\Controllers\User\AccountSettingController;
 use App\Http\Controllers\User\DashboardController;
 use App\Http\Controllers\User\InfoSettingController;
+use App\Http\Controllers\User\LibraryController;
 use App\Http\Controllers\User\PinController;
 use App\Http\Controllers\User\PrivacySettingController;
 use App\Http\Controllers\User\ProfileController;
@@ -100,6 +102,23 @@ Route::controller(DashboardController::class)
         Route::get('/pending-followers', 'pending_followers')->name('pending.followers');
         Route::get('/followings', 'followings')->name('followings');
     });
+// my library (bookmark lists)
+Route::controller(LibraryController::class)
+   ->prefix('dashboard')
+   ->as('library-list.')
+   ->middleware(['auth', 'verified', CheckIfBlocked::class])
+   ->group(function(){
+Route::get('library', 'index')
+    ->name('index');
+Route::get('library/{list:slug}', 'show')
+    ->name('show');
+Route::patch('{list:slug}', 'update')->name('update');
+Route::delete('{list:slug}', 'destroy')->name('destroy');
+Route::delete('{list:slug}/posts', 'clear')->name('clear');
+Route::delete('{list:slug}/posts/{post:slug}', 'removePost')->name('posts.remove');
+Route::put('{list:slug}/posts/{post:slug}/note', 'updateNote')->name('posts.note');
+});    
+
 // profile
 Route::controller(ProfileController::class)
     ->prefix('/@{user:username}')
@@ -187,11 +206,22 @@ Route::post('/follow-request/accept/{follower}', 'accept')->name('follow.accept'
 Route::delete('/follow-request/reject/{follower}', 'reject')->name('follow.reject');
 Route::delete('/follower/remove/{follower}', 'removeFollower')->name('follower.remove');
 Route::post('/following/unfollow/{user}', 'unfollow')->name('following.unfollow');
-// save posts
+// save to bookmark (guest)
 Route::post('/saved-post',  'save');
-// bookmarks
+// bookmarks (guest)
 Route::get('/bookmarks', 'getsavedposts')->name('bookmarks');
 });
+// bookmark list (auth)
+Route::controller(BookmarkListController::class)
+    ->prefix('bookmark-lists')
+    ->name('bookmark-lists.')
+    ->middleware(['auth', 'verified', CheckIfBlocked::class])
+    ->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/', 'store')->name('store');
+        Route::post('save-default', 'saveDefault')->name('save-default');
+        Route::post('sync', 'sync')->name('sync');
+    });
 // Search
 Route::get('/search', [PostController::class, 'search'])->name('blog.search');
 // Comments

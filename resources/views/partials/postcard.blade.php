@@ -1,5 +1,5 @@
 @php
-  $isSaved = in_array($post->id, session('saved-to', []));
+  $isSaved = is_post_saved($post->id);
   $authorCard = $post->author_card ?? null;
 @endphp
 
@@ -58,7 +58,8 @@
           </button>
         @else
           @auth
-            <button type="button" onclick="save(this,{{ $post->id }})"
+            <button type="button" data-save-trigger="{{ $post->id }}"
+              onclick="openSaveModal(this, @js($post->slug))" title="Save to list"
               class="relative flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-border bg-secondary transition-colors hover:text-primary {{ $isSaved ? 'text-primary' : 'text-muted-foreground' }}">
               <i class="{{ $isSaved ? 'fas' : 'far' }} fa-bookmark text-xs"></i>
               <span
@@ -67,12 +68,15 @@
               </span>
             </button>
           @else
-            <a href="{{ route('login') }}" title="Login to save"
-              class="relative flex h-8 w-8 items-center justify-center rounded-full border border-border bg-secondary text-muted-foreground transition-colors hover:text-primary">
-              <i class="far fa-bookmark text-xs"></i>
+            <button type="button" data-save-trigger="{{ $post->id }}"
+              onclick="save(this,{{ $post->id }})" title="Save for this session"
+              class="relative flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-border bg-secondary transition-colors hover:text-primary {{ $isSaved ? 'text-primary' : 'text-muted-foreground' }}">
+              <i class="{{ $isSaved ? 'fas' : 'far' }} fa-bookmark text-xs"></i>
               <span
-                class="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-[11px] leading-none">+</span>
-            </a>
+                class="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-[11px] leading-none {{ $isSaved ? 'text-primary' : 'text-muted-foreground' }}">
+                {{ $isSaved ? '✓' : '+' }}
+              </span>
+            </button>
           @endauth
         @endif
       </div>
@@ -145,9 +149,5 @@
 @once
   @push('vite')
     @vite('resources/js/profile-card.js')
-  @endpush
-
-  @push('scripts')
-    <script src="{{ asset('js/savepost.js') }}"></script>
   @endpush
 @endonce

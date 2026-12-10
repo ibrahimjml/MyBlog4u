@@ -56,8 +56,8 @@
             'visible' => true,
         ],
         [
-            'label' => 'My Bookmarks',
-            'url'   => route('bookmarks'),
+            'label' => 'My Library',
+            'url'   => route('library-list.index'),
             'icon'  => 'fas fa-bookmark',
             'visible' => true,
         ],

@@ -149,6 +149,14 @@
     });
   });
   </script>
+
+  @auth
+    @include('partials.save-post-modal')
+  @endauth
+
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+
   @stack('scripts')
 </body>
 </html>

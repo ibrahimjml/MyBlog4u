@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Actions\AcceptFollowAction;
+use App\Actions\BookmarkList\SavePostToDefaultListAction;
 use App\Actions\DeleteFollowAcceptNotificationAction;
 use App\Actions\FollowUserAction;
 use App\Actions\RejectFollowRequestAction;
@@ -22,8 +23,10 @@ class PublicController extends Controller
         protected UnFollowUserAction $unFollowUserAction,
         protected AcceptFollowAction $acceptFollowAction,
         protected RejectFollowRequestAction $rejectFollowRequestAction,
+        protected SavePostToDefaultListAction $saveToDefaultList,
     ) {
-        $this->middleware(['auth', 'verified', CheckIfBlocked::class]);
+        $this->middleware(['auth', 'verified', CheckIfBlocked::class])
+            ->except(['save', 'getsavedposts']);
     }
 
     public function toggleFollow(User $user)
@@ -112,26 +115,38 @@ class PublicController extends Controller
     public function save(Request $request)
     {
         $fields = $request->validate([
-            'post_id' => 'required|int',
+            'post_id' => 'required|int|exists:posts,id',
         ]);
-        $postId = $fields['post_id'];
-        $savedposts = session('saved-to', []);
-        if (in_array($postId, $savedposts)) {
-            $savedposts = array_diff($savedposts, [$postId]);
-            session(['saved-to' => $savedposts]);
+        $postId = (int) $fields['post_id'];
 
-            return response()->json(['status' => 'removed']);
-        } else {
-            $savedposts[] = $postId;
-            session(['saved-to' => $savedposts]);
+        if (auth()->check()) {
+            $this->saveToDefaultList->execute(auth()->user(), $postId);
 
             return response()->json(['status' => 'added']);
         }
+
+        $savedposts = array_map('intval', session('saved-to', []));
+
+        if (in_array($postId, $savedposts, true)) {
+            $savedposts = array_values(array_diff($savedposts, [$postId]));
+            session(['saved-to' => $savedposts]);
+
+            return response()->json(['status' => 'removed']);
+        }
+
+        $savedposts[] = $postId;
+        session(['saved-to' => array_values(array_unique($savedposts))]);
+
+        return response()->json(['status' => 'added']);
     }
 
     public function getsavedposts()
     {
-        $getposts = session('saved-to', []);
+        if (auth()->check()) {
+            return redirect()->route('dashboard.library');
+        }
+
+        $getposts = array_map('intval', session('saved-to', []));
         $perpage = 5;
         $posts = $this->repo->getSavedPosts($getposts, $perpage);
         attach_author_cards($posts);

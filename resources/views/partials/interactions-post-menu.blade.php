@@ -66,14 +66,16 @@
   <div class="mx-0.5 h-4 w-px bg-border sm:mx-1"></div>
 
   @auth
-    <span title="Save" role="button" tabindex="0" onclick="savedTo(this,{{ $post->id }})"
+    <span title="Save to list" role="button" tabindex="0" data-save-trigger="{{ $post->id }}"
+      onclick="openSaveModal(this, @js($post->slug))"
       class="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground">
-      <i class="fa-bookmark bookmark-icon {{ in_array($post->id, session('saved-to', [])) ? 'fas text-primary' : 'far' }}"></i>
+      <i class="fa-bookmark bookmark-icon {{ is_post_saved($post->id) ? 'fas text-primary' : 'far' }}"></i>
     </span>
   @else
-    <span title="Save" role="button" tabindex="0" onclick="window.location.href='{{ route('login') }}'"
+    <span title="Save for this session" role="button" tabindex="0" data-save-trigger="{{ $post->id }}"
+      onclick="savedTo(this,{{ $post->id }})"
       class="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground">
-      <i class="far fa-bookmark bookmark-icon"></i>
+      <i class="fa-bookmark bookmark-icon {{ is_post_saved($post->id) ? 'fas text-primary' : 'far' }}"></i>
     </span>
   @endauth
 

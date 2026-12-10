@@ -19,6 +19,11 @@
 
   <x-footer />
   {!! $footer_scripts ?? '' !!}  <!-- custom admin footer scripts -->
+
+  @auth
+    @include('partials.save-post-modal')
+  @endauth
+
   <x-scripts />
 
 </body>

@@ -3,6 +3,7 @@
 namespace App\Services\Auth;
 
 use App\Actions\ActiveSession\CreateActiveSessionAction;
+use App\Actions\BookmarkList\MigrateGuestBookmarksAction;
 use App\Actions\TwoFactor\EnsureGlobalTwoFactorEnabled;
 use App\Actions\TwoFactor\PrepareTwoFactorChallenge;
 use App\Actions\TwoFactor\SkipChallengeForTrustedDevice;
@@ -32,6 +33,7 @@ class LoginUserService
                 SkipChallengeForTrustedDevice::class,
                 PrepareTwoFactorChallenge::class,
                 CreateActiveSessionAction::class,
+                MigrateGuestBookmarksAction::class,
             ])
             ->thenReturn();
 

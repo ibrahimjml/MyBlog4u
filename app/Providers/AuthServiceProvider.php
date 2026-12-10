@@ -4,11 +4,13 @@ namespace App\Providers;
 
 // use Illuminate\Support\Facades\Gate;
 
+use App\Models\BookmarkList;
 use App\Models\Comment;
 use App\Models\Notification;
 use App\Models\Post;
 use App\Models\SocialLink;
 use App\Models\User;
+use App\Policies\BookmarkListPolicy;
 use App\Policies\CommentPolicy;
 use App\Policies\NotificationPolicy;
 use App\Policies\PostPolicy;
@@ -25,6 +27,7 @@ class AuthServiceProvider extends ServiceProvider
      * @var array<class-string, class-string>
      */
     protected $policies = [
+      BookmarkList::class=>BookmarkListPolicy::class,
       Post::class=>PostPolicy::class,
       User::class=>UserPolicy::class,
       Comment::class=>CommentPolicy::class,

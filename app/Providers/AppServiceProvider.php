@@ -10,6 +10,7 @@ use App\Observers\{ LikeObserver, PostObserver, PostReportObserver, CategoryObse
 use App\Repositories\Caches\CategoryCacheDecorator;
 use App\Repositories\Caches\NewsCacheDecorator;
 use App\Repositories\Caches\UserCacheDecorator;
+use App\Repositories\Eloquent\BookmarkListRepository;
 use App\Repositories\Eloquent\NewsRepository;
 use App\Repositories\Eloquent\PostRepository;
 use App\Repositories\Caches\PostCacheDecorator;
@@ -17,6 +18,7 @@ use App\Repositories\Caches\TagCacheDecorator;
 use App\Repositories\Eloquent\CategoryRepository;
 use App\Repositories\Eloquent\TagRepository;
 use App\Repositories\Eloquent\UserRepository;
+use App\Repositories\Interfaces\BookmarkListInterface;
 use App\Repositories\Interfaces\CategoryInterface;
 use App\Repositories\Interfaces\NewsInterface;
 use App\Repositories\Interfaces\PostInterface;
@@ -49,6 +51,8 @@ class AppServiceProvider extends ServiceProvider
     $this->app->singleton(TwoFactorContract::class, TwoFactorService::class);
     $this->app->singleton(TrustedDeviceContract::class, TrustedDeviceService::class);
     $this->app->singleton(ActiveSessionContract::class, ActiveSessionService::class);
+
+    $this->app->bind(BookmarkListInterface::class, BookmarkListRepository::class);
 
     $this->app->bind(PostInterface::class, function ($app) {
       if (config('cache.enabled')) {

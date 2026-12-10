@@ -1,0 +1,28 @@
+<?php
+
+namespace App\Policies;
+
+use App\Models\BookmarkList;
+use App\Models\User;
+
+class BookmarkListPolicy
+{
+    public function view(?User $user, BookmarkList $list): bool
+    {
+        if ($list->is_public) {
+            return true;
+        }
+
+        return $list->isOwnedBy($user);
+    }
+
+    public function update(User $user, BookmarkList $list): bool
+    {
+        return $list->isOwnedBy($user);
+    }
+
+    public function delete(User $user, BookmarkList $list): bool
+    {
+        return $list->isOwnedBy($user) && ! $list->isDefault();
+    }
+}

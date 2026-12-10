@@ -121,6 +121,11 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasMany(Comment::class);
     }
 
+    public function bookmarkLists()
+    {
+        return $this->hasMany(BookmarkList::class, 'user_id');
+    }
+
     public function replies()
     {
         return $this->comments()->whereNotNull('parent_id');

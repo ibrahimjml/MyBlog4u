@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Events\ActiveSessionActivityEvent;
 use App\Events\CommentCreatedEvent;
 use App\Events\FollowUserEvent;
+use App\Events\GuestBookmarksMigrationEvent;
 use App\Events\MentionedUserEvent;
 use App\Events\NewRegistered;
 use App\Events\PostCreatedEvent;
@@ -15,6 +16,7 @@ use App\Events\ReplyCommentEvent;
 use App\Events\ReportStatusUpdateEvent;
 use App\Events\SessionLoggedOutEvent;
 use App\Events\SitemapRendering;
+use App\Listeners\AttachGuestBookmarksToReadingList;
 use App\Listeners\BuildSitemap;
 use App\Listeners\MarkSessionLoggedOut;
 use App\Listeners\NotifyAdminNewUser;
@@ -60,6 +62,9 @@ class EventServiceProvider extends ServiceProvider
         ],
         FollowUserEvent::class => [
           SendFollowNotification::class,
+        ],
+        GuestBookmarksMigrationEvent::class => [
+          AttachGuestBookmarksToReadingList::class,
         ],
         ProfileViewedEvent::class => [
           SendProfileViewNotification::class,
