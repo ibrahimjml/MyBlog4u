@@ -98,8 +98,13 @@
     window.BOOKMARK_ROUTES = {
       index: @json(route('bookmark-lists.index')),
       store: @json(route('bookmark-lists.store')),
-      saveDefault: @json(route('bookmark-lists.save-default')),
+      save: @json(route('saved-post')),
       sync: @json(route('bookmark-lists.sync')),
+    };
+
+    window.BOOKMARK_SAVED_LIST_ROUTES = {
+      save: @json(route('user-list.save', ['listUuid' => '__LIST__'])),
+      unsave: @json(route('user-list.unsave', ['listUuid' => '__LIST__'])),
     };
 
     window.BOOKMARK_LIBRARY_ROUTES = {

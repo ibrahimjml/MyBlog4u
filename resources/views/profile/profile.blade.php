@@ -28,6 +28,10 @@
                     @include('profile.activity', [ 'activities' => $activities, 'userSocials' => $userSocials, 'publishedCount' => $postcount])
                 @break
 
+                @case('lists')
+                    @include('profile.lists', ['lists' => $lists, 'isOwner' => $isOwner ?? null])
+                @break
+
                 @case('about')
                     @include('profile.aboutme', [ 'userSocials' => $userSocials])
                 @break

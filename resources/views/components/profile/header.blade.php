@@ -11,11 +11,17 @@
 @php
     $isOwner = auth()->check() && auth()->user()->is($user);
 
+    $canViewLists = auth()->check() && $user->isProfileVisibleTo(auth()->user());
+
     $tabs = [
         ['section' => 'home', 'label' => 'Home', 'icon' => 'fas fa-home', 'url' => route('profile.home', ['user' => $user->username])],
         ['section' => 'activity', 'label' => 'Activity', 'icon' => 'fas fa-terminal', 'url' => route('profile.activity', ['user' => $user->username])],
         ['section' => 'about', 'label' => 'About me', 'icon' => 'far fa-user', 'url' => route('profile.aboutme', ['user' => $user->username])],
     ];
+
+    if ($canViewLists) {
+        $tabs[] = ['section' => 'lists', 'label' => 'Lists', 'icon' => 'fas fa-bookmark', 'url' => route('profile.lists', ['user' => $user->username])];
+    }
 
     $stats = [
         [

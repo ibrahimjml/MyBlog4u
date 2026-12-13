@@ -8,11 +8,13 @@ use App\Actions\BookmarkList\DetachPostFromListAction;
 use App\Actions\BookmarkList\SetPostNoteAction;
 use App\Actions\BookmarkList\UpdateBookmarkListAction;
 use App\DTOs\BookmarkList\BookmarkListData;
+use App\Enums\BookmarkList\LibraryTab;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\CheckIfBlocked;
 use App\Http\Requests\App\BookmarkListPostRequest;
 use App\Http\Requests\App\ClearBookmarkListRequest;
 use App\Http\Requests\App\DeleteBookmarkListRequest;
+use App\Http\Requests\App\LibraryIndexRequest;
 use App\Http\Requests\App\ShowBookmarkListRequest;
 use App\Http\Requests\App\UpdateBookmarkListRequest;
 use App\Http\Resources\BookmarkListResource;
@@ -36,12 +38,19 @@ class LibraryController extends Controller
         $this->middleware(['auth', 'verified', CheckIfBlocked::class]);
     }
 
-    public function index(): View
+    public function index(LibraryIndexRequest $request): View
     {
-        $user = request()->user();
+        $user = $request->user();
+        $tab = $request->resolvedTab();
 
-        return view('dashboard.library', $this->payload($user, [
-            'lists' => $this->lists->libraryForUser($user),
+        return view('dashboard.library.index', $this->payload($user, [
+            'tab' => $tab,
+            'lists' => $tab === LibraryTab::OWNED
+                ? $this->lists->libraryForUser($user)
+                : collect(),
+            'savedLists' => $tab === LibraryTab::SAVED
+                ? $this->lists->savedListsForUser($user)
+                : collect(),
         ]));
     }
 
@@ -49,7 +58,7 @@ class LibraryController extends Controller
     {
         $user = $request->user();
 
-        return view('dashboard.library-list', $this->payload($user, [
+        return view('dashboard.library.library-list', $this->payload($user, [
             'list' => $list,
             'posts' => $this->lists->paginateListPosts($list, 10),
         ]));

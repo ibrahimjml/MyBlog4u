@@ -49,6 +49,12 @@ class BookmarkList extends Model
             ->withTimestamps();
     }
 
+    public function savers()
+    {
+        return $this->belongsToMany(User::class, 'bookmarklist_savings', 'list_id', 'user_id')
+            ->withTimestamps();
+    }
+
     public function scopePublic($query)
     {
         return $query->where('is_public', true);

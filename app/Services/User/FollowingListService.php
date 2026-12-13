@@ -51,7 +51,7 @@ class FollowingListService
             return null;
         }
 
-        if ($this->isPrivateFor($author, $viewer)) {
+        if (! $author->isProfileVisibleTo($viewer)) {
             return self::HIDDEN_PRIVATE_PROFILE;
         }
 
@@ -60,19 +60,6 @@ class FollowingListService
         }
 
         return null;
-    }
-
-    private function isPrivateFor(User $author, ?User $viewer): bool
-    {
-        if ($author->profile?->is_public !== false) {
-            return false;
-        }
-
-        if ($viewer === null) {
-            return true;
-        }
-
-        return ! $viewer->isFollowing($author);
     }
 
     private function emptyPaginator(FollowingListDTO $dto): LengthAwarePaginator

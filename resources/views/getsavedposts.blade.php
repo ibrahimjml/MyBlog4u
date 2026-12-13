@@ -9,8 +9,8 @@
         <p class="mt-2 font-mono text-xs text-muted-foreground">
           {{ $posts->total() }} {{ Str::plural('post', $posts->total()) }} saved in this browser
         </p>
-        <p class="mt-1 font-mono text-[11px] text-muted-foreground">
-          Log in and your saves move into your library automatically.
+        <p class="mt-1 font-mono text-[11px] text-muted-foreground capitalize">
+          Log in to save posts to your reading list.
         </p>
       </div>
 

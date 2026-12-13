@@ -4,10 +4,13 @@ namespace App\Actions\BookmarkList;
 
 use App\Models\Post;
 use App\Models\User;
+use App\Services\ClearCacheService;
 use Illuminate\Support\Facades\DB;
 
 class SyncPostBookmarkListsAction
 {
+    public function __construct(private ClearCacheService $cache) {}
+
     /**
      * Replace the set of the user's lists a post belongs to, preserving notes.
      *
@@ -54,5 +57,7 @@ class SyncPostBookmarkListsAction
                 ])->all()
             );
         });
+
+        $this->cache->clearBookmarkListCaches($user->id);
     }
 }

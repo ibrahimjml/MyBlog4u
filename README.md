@@ -30,6 +30,7 @@ MyBlog4u is a scalable, production-ready social networking platform comes with a
   - **Profile Visiblity:** Switch between public and private only creators with accepted follow can access posts.
   - **Activity Section:** Track the creator history commented, replied, mentioned, posted, liked, followed.
   - **Reports:** Creators can report articles,comments,profiles based on selecting reasons or typing new reason. 
+  - **Bookmark Lists:** Handling both guest and auth, users can save posts into their own list, toggle visibility public/private, users can save others list if they where public one.
 
 ### 👤 Creator Dashboard and Editor
   

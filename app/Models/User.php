@@ -126,6 +126,18 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasMany(BookmarkList::class, 'user_id');
     }
 
+    public function savedBookmarkLists()
+    {
+        return $this->belongsToMany(
+            BookmarkList::class,
+            'bookmarklist_savings',
+            'user_id',
+            'list_id',
+            'id',
+            'list_id',
+        )->withTimestamps();
+    }
+
     public function replies()
     {
         return $this->comments()->whereNotNull('parent_id');
@@ -173,6 +185,25 @@ class User extends Authenticatable implements MustVerifyEmail
     public function isFollowing(User $user)
     {
         return $this->followings()->where('user_id', $user->id)->exists();
+    }
+
+    public function isProfileVisibleTo(?User $viewer): bool
+    {
+        if ($viewer !== null && $viewer->is($this)) {
+            return true;
+        }
+
+        $profile = $this->profile;
+
+        if ($profile === null) {
+            return false;
+        }
+
+        if ($profile->is_public) {
+            return true;
+        }
+
+        return $viewer !== null && $viewer->isFollowing($this);
     }
 
     public function reportsReceived()

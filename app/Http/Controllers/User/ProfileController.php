@@ -4,21 +4,26 @@ namespace App\Http\Controllers\User;
 
 use App\Actions\CreateProfileViewAction;
 use App\DTOs\User\ProfileHomeDTO;
+use App\DTOs\User\ProfileListsDTO;
 use App\DTOs\User\UserActivityDTO;
 use App\Enums\ProfileArticleSort;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\CheckIfBlocked;
 use App\Http\Requests\App\ProfileHomeRequest;
+use App\Http\Requests\App\ProfileListsRequest;
+use App\Http\Requests\App\ShowListRequest;
 use App\Http\Requests\App\UserActivityRequest;
 use App\Models\ProfileView;
 use App\Models\User;
+use App\Repositories\Interfaces\BookmarkListInterface;
 use App\Repositories\Interfaces\UserInterface;
 
 class ProfileController extends Controller
 {
     public function __construct(
         protected CreateProfileViewAction $view,
-        protected UserInterface $repo
+        protected UserInterface $repo,
+        protected BookmarkListInterface $lists,
     ) {
         $this->middleware(CheckIfBlocked::class);
     }
@@ -104,6 +109,53 @@ class ProfileController extends Controller
         abort_if_user_blocked($user);
 
         return view('profile.profile', $this->ProfileData($user, 'about'));
+    }
+
+    public function lists(ProfileListsRequest $request, User $user)
+    {
+        abort_if_user_not_activated($user);
+        abort_if_user_blocked($user);
+
+        $viewer = $request->user();
+        $isOwner = $viewer !== null && $viewer->is($user);
+        $dto = ProfileListsDTO::fromRequest($request);
+
+        $lists = $this->lists->profileListsForUser($user, $isOwner, $dto);
+
+        if ($request->ajax() || $request->expectsJson()) {
+            $html = view('profile.partials.lists-ajax', [
+                'lists' => $lists,
+                'user' => $user,
+                'isOwner' => $isOwner,
+            ])->render();
+
+            return infinite_scroll_response($html, $lists);
+        }
+
+        return view('profile.profile', array_merge([
+            'lists' => $lists,
+            'isOwner' => $isOwner,
+        ], $this->ProfileData($user, 'lists')));
+    }
+
+    public function bookmarkList(ShowListRequest $request, User $user, string $listSlug)
+    {
+        abort_if_user_not_activated($user);
+        abort_if_user_blocked($user);
+
+        $viewer = $request->user();
+        $list = $this->lists->publicListForUser($user, $listSlug);
+
+        $this->authorize('view', $list);
+
+        $isSaved = $this->lists->isSavedByUser($viewer, $list);
+
+        return view('profile.bookmark-list', [
+            'user' => $user,
+            'list' => $list,
+            'posts' => $this->lists->paginateListPosts($list, 10),
+            'isSaved' => $isSaved,
+        ]);
     }
 
     private function ProfileData(User $user, string $section)

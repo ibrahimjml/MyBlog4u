@@ -41,7 +41,8 @@ class ClearCacheService
     Cache::tags(["user_activities:{$post->user_id}"])->flush();
     // clear user dashboard posts
     Cache::tags(["user_posts:{$post->user_id}"])->flush();
-    
+
+    $this->clearBookmarkListCaches();
   }
   public function clearTagsCaches(Hashtag $hashtag)
   {
@@ -66,6 +67,8 @@ class ClearCacheService
      Cache::forget('home_feed_latest');
      Cache::tags(['trending_tags'])->flush();
 
+     $this->clearBookmarkListCaches();
+
      $this->clearSitemapCaches();
   }
 
@@ -78,6 +81,19 @@ class ClearCacheService
   public function clearUserActivitiesCaches(User $user): void
   {
      Cache::tags(["user_activities:{$user->id}"])->flush();
+  }
+
+  public function clearBookmarkListCaches(?int $userId = null, ?int $listId = null): void
+  {
+     if ($userId !== null) {
+        Cache::tags(["bookmark_lists:user:{$userId}"])->flush();
+     }
+
+     if ($listId !== null) {
+        Cache::tags(["bookmark_lists:list:{$listId}"])->flush();
+     }
+
+     Cache::tags(['bookmark_lists'])->flush();
   }
 
   public function clearPublicContentCaches()
@@ -93,6 +109,7 @@ class ClearCacheService
        'more_articles',
        'who_to_follow',
        'trending_tags',
+       'bookmark_lists',
      ])->flush();
 
      Cache::forget('active_hashtags');

@@ -112,9 +112,9 @@ export async function openSaveModal(trigger, postSlug) {
   emptyState?.classList.add('hidden');
 
   try {
-    await request(routes().saveDefault, {
+    await request(routes().save, {
       method: 'POST',
-      body: { post: current.slug },
+      body: { post_id: current.id },
     });
 
     markSaved(current.id, true);

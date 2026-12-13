@@ -28,6 +28,7 @@ use App\Http\Controllers\User\SessionsSettingController;
 use App\Http\Controllers\User\TrustedDeviceController;
 use App\Http\Controllers\User\TwoFactorSettingController;
 use App\Http\Controllers\User\UserFollowingController;
+use App\Http\Controllers\User\UserListController;
 use App\Http\Middleware\CheckIfBlocked;
 use App\Services\Sitemap\SitemapManager;
 use Illuminate\Support\Facades\Route;
@@ -110,13 +111,17 @@ Route::controller(LibraryController::class)
    ->group(function(){
 Route::get('library', 'index')
     ->name('index');
-Route::get('library/{list:slug}', 'show')
+Route::get('library/{list}', 'show')
     ->name('show');
-Route::patch('{list:slug}', 'update')->name('update');
-Route::delete('{list:slug}', 'destroy')->name('destroy');
-Route::delete('{list:slug}/posts', 'clear')->name('clear');
-Route::delete('{list:slug}/posts/{post:slug}', 'removePost')->name('posts.remove');
-Route::put('{list:slug}/posts/{post:slug}/note', 'updateNote')->name('posts.note');
+Route::patch('{list}', 'update')->name('update');
+Route::delete('{list}', 'destroy')->name('destroy');
+Route::delete('{list}/posts', 'clear')->name('clear');
+Route::delete('{list}/posts/{post:slug}', 'removePost')
+     ->scopeBindings()
+     ->name('posts.remove');
+Route::put('{list}/posts/{post:slug}/note', 'updateNote')
+     ->scopeBindings()
+     ->name('posts.note');
 });    
 
 // profile
@@ -128,6 +133,8 @@ Route::controller(ProfileController::class)
         Route::get('/', 'Home')->name('home');
         Route::get('activity', 'activity')->name('activity');
         Route::get('/about', 'aboutme')->name('aboutme');
+        Route::get('lists', 'lists')->name('lists');
+        Route::get('list/{listSlug}', 'bookmarkList')->name('list');
 
     });
 // profile connections (following / followers)
@@ -206,12 +213,12 @@ Route::post('/follow-request/accept/{follower}', 'accept')->name('follow.accept'
 Route::delete('/follow-request/reject/{follower}', 'reject')->name('follow.reject');
 Route::delete('/follower/remove/{follower}', 'removeFollower')->name('follower.remove');
 Route::post('/following/unfollow/{user}', 'unfollow')->name('following.unfollow');
-// save to bookmark (guest)
-Route::post('/saved-post',  'save');
-// bookmarks (guest)
+// save to bookmark (guest) or (auth)
+Route::post('/saved-post', 'save')->name('saved-post');
+// saved bookmarks (guest)
 Route::get('/bookmarks', 'getsavedposts')->name('bookmarks');
 });
-// bookmark list (auth)
+// ajax bookmark list
 Route::controller(BookmarkListController::class)
     ->prefix('bookmark-lists')
     ->name('bookmark-lists.')
@@ -219,8 +226,16 @@ Route::controller(BookmarkListController::class)
     ->group(function () {
         Route::get('/', 'index')->name('index');
         Route::post('/', 'store')->name('store');
-        Route::post('save-default', 'saveDefault')->name('save-default');
         Route::post('sync', 'sync')->name('sync');
+    });
+// save others public list
+Route::controller(UserListController::class)
+    ->prefix('user-list')
+    ->name('user-list.')
+    ->middleware(['auth', 'verified', CheckIfBlocked::class])
+    ->group(function () {
+        Route::post('{listUuid}/save', 'store')->name('save')->whereUuid('listUuid');
+        Route::delete('{listUuid}/save', 'destroy')->name('unsave')->whereUuid('listUuid');
     });
 // Search
 Route::get('/search', [PostController::class, 'search'])->name('blog.search');

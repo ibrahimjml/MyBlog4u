@@ -4,9 +4,12 @@ namespace App\Actions\BookmarkList;
 
 use App\DTOs\BookmarkList\BookmarkListData;
 use App\Models\BookmarkList;
+use App\Services\ClearCacheService;
 
 class UpdateBookmarkListAction
 {
+    public function __construct(private ClearCacheService $cache) {}
+
     public function execute(BookmarkList $list, BookmarkListData $data): BookmarkList
     {
         $attributes = [
@@ -19,6 +22,8 @@ class UpdateBookmarkListAction
         }
 
         $list->update($attributes);
+
+        $this->cache->clearBookmarkListCaches($list->user_id, $list->list_id);
 
         return $list->refresh();
     }

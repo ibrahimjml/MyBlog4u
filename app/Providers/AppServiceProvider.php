@@ -5,8 +5,9 @@ namespace App\Providers;
 use App\Contracts\Services\ActiveSessionService as ActiveSessionContract;
 use App\Contracts\Services\TrustedDeviceService as TrustedDeviceContract;
 use App\Contracts\Services\TwoFactorService as TwoFactorContract;
-use App\Models\{Category, Like, Post, PostReport, Setting, SmtpSetting, User};
-use App\Observers\{ LikeObserver, PostObserver, PostReportObserver, CategoryObserver, UserObserver};
+use App\Models\{BookmarkList, Category, Like, Post, PostReport, Setting, SmtpSetting, User};
+use App\Observers\{ BookmarkListObserver, LikeObserver, PostObserver, PostReportObserver, CategoryObserver, UserObserver};
+use App\Repositories\Caches\BookmarkListCacheDecorator;
 use App\Repositories\Caches\CategoryCacheDecorator;
 use App\Repositories\Caches\NewsCacheDecorator;
 use App\Repositories\Caches\UserCacheDecorator;
@@ -52,7 +53,12 @@ class AppServiceProvider extends ServiceProvider
     $this->app->singleton(TrustedDeviceContract::class, TrustedDeviceService::class);
     $this->app->singleton(ActiveSessionContract::class, ActiveSessionService::class);
 
-    $this->app->bind(BookmarkListInterface::class, BookmarkListRepository::class);
+    $this->app->bind(BookmarkListInterface::class, function ($app) {
+      if (config('cache.enabled')) {
+        return new BookmarkListCacheDecorator($app->make(BookmarkListRepository::class));
+      }
+      return $app->make(BookmarkListRepository::class);
+    });
 
     $this->app->bind(PostInterface::class, function ($app) {
       if (config('cache.enabled')) {
@@ -136,6 +142,7 @@ class AppServiceProvider extends ServiceProvider
     PostReport::observe(PostReportObserver::class);
     User::observe(UserObserver::class);
     Category::observe(CategoryObserver::class);
+    BookmarkList::observe(BookmarkListObserver::class);
   }
   public function bootBladeDirectives()
   {
