@@ -3,6 +3,7 @@
 namespace App\Console;
 
 use App\Models\RevokedBrowserSession;
+use App\Models\SearchLog;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
 use Illuminate\Support\Facades\Config;
@@ -20,7 +21,7 @@ class Kernel extends ConsoleKernel
             ->everyMinute()
             ->withoutOverlapping(10)
             ->onOneServer();
-        $schedule->command('model:prune', ['--model' => [RevokedBrowserSession::class]])->monthlyOn(1, '12:00');
+        $schedule->command('model:prune', ['--model' => [RevokedBrowserSession::class, SearchLog::class]])->monthlyOn(1, '12:00');
        
         if(app()->isLocal() && (bool) Config::get('telescope.enabled')){
             $schedule->command('telescope:prune')->daily();

@@ -14,6 +14,7 @@ use App\Http\Controllers\PublicController;
 use App\Http\Controllers\ReportCommentController;
 use App\Http\Controllers\ReportPostController;
 use App\Http\Controllers\ReportProfileController;
+use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\TinyMCEController;
 use App\Http\Controllers\User\AccountSettingController;
@@ -238,7 +239,14 @@ Route::controller(UserListController::class)
         Route::delete('{listUuid}/save', 'destroy')->name('unsave')->whereUuid('listUuid');
     });
 // Search
-Route::get('/search', [PostController::class, 'search'])->name('blog.search');
+Route::controller(SearchController::class)
+    ->prefix('search')
+    ->group(function () {
+        Route::get('/', 'search')->name('blog.search')->middleware('throttle:180,1');
+        Route::get('/suggestions', 'suggestions')->name('search.suggestions')->middleware('throttle:60,1');
+        Route::post('/log', 'log')->name('search.log')->middleware(['auth', 'throttle:60,1']);
+        Route::delete('/history', 'clear')->name('search.history.clear')->middleware(['auth', 'throttle:10,1']);
+    });
 // Comments
 Route::controller(CommentController::class)
     ->group(function () {

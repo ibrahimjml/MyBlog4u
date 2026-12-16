@@ -93,7 +93,6 @@ class AppServiceProvider extends ServiceProvider
       }
       return $app->make(NewsRepository::class);
     });
-    
   }
 
   /**

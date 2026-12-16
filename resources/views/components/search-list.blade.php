@@ -1,4 +1,8 @@
 <div id="search-list-container"
+  data-suggestions-url="{{ route('search.suggestions') }}"
+  data-log-url="{{ route('search.log') }}"
+  data-clear-url="{{ route('search.history.clear') }}"
+  data-authenticated="{{ auth()->check() ? '1' : '0' }}"
   class="hidden fixed inset-0 z-[60] flex items-start justify-center bg-foreground/50 p-4 backdrop-blur-sm sm:p-6 md:p-8">
   <div data-slot="command-list"
     class="w-full max-w-2xl overflow-hidden rounded-3xl border border-border bg-card text-card-foreground shadow-2xl"
@@ -24,6 +28,20 @@
     </div>
 
     <div class="max-h-[72vh] overflow-y-auto scroll-py-1 p-2 sm:p-3">
+      <div id="search-suggestions" class="hidden space-y-2">
+        <section id="search-recent-section"
+          class="overflow-hidden rounded-2xl border border-border bg-card p-1">
+          <div class="flex items-center justify-between px-2 py-1.5">
+            <span class="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">Recent</span>
+            <button type="button" data-search-clear-recent
+              class="rounded-full px-2 py-0.5 font-mono text-[11px] text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground">
+              Clear
+            </button>
+          </div>
+          <div id="search-recent-list" role="group" aria-label="Recent searches"></div>
+        </section>
+      </div>
+
       <div id="search-default-state">
         <div class="flex items-center gap-3 px-3 py-2 font-mono text-xs text-muted-foreground">
           <span><kbd class="rounded bg-secondary px-1.5 py-0.5 font-mono text-xs text-foreground">#</kbd> Tags</span>
@@ -80,111 +98,3 @@
 </div>
 
 
-
-@once
-  @push('scripts')
-    <script>
-      document.addEventListener('DOMContentLoaded', () => {
-        const modal = document.getElementById('search-list-container');
-        const form = document.getElementById('search-form');
-        const input = document.getElementById('search-input');
-        const defaultState = document.getElementById('search-default-state');
-        const results = document.getElementById('search-results');
-
-        if (!modal || !form || !input || !defaultState || !results) return;
-
-        let timer;
-        let controller;
-        let currentType = 'all';
-
-        const showDefaultState = () => {
-          defaultState.classList.remove('hidden');
-          results.classList.add('hidden');
-          results.innerHTML = '';
-        };
-
-        const renderLoading = () => {
-          defaultState.classList.add('hidden');
-          results.classList.remove('hidden');
-          results.innerHTML = '<div class="px-3 py-8 text-center font-mono text-xs text-muted-foreground"><i class="fas fa-spinner fa-spin mr-2" aria-hidden="true"></i>Searching...</div>';
-        };
-
-        const closeSearch = () => {
-          modal.classList.add('hidden');
-          document.documentElement.classList.remove('no-scroll');
-          input.value = '';
-          showDefaultState();
-        };
-
-        const search = async () => {
-          const query = input.value.trim();
-          if (!query || query.length < 2) {
-            controller?.abort();
-            showDefaultState();
-            return;
-          }
-
-          controller?.abort();
-          controller = new AbortController();
-          renderLoading();
-
-          const url = new URL(form.action, window.location.origin);
-          url.searchParams.set('search', query);
-          url.searchParams.set('type', currentType);
-
-          try {
-            const response = await fetch(url, {
-              headers: { 'X-Requested-With': 'XMLHttpRequest', Accept: 'application/json' },
-              signal: controller.signal,
-            });
-
-            if (!response.ok) throw new Error('Search request failed');
-
-            const data = await response.json();
-            results.innerHTML = data.html;
-          } catch (error) {
-            if (error.name === 'AbortError') return;
-            results.innerHTML = '<div class="px-3 py-8 text-center font-mono text-xs text-destructive">Unable to load search results. Please try again.</div>';
-          }
-        };
-
-        // fetch by type
-        results.addEventListener('click', (event) => {
-          const tab = event.target.closest('.search-type-tab');
-          if (!tab) return;
-
-          currentType = tab.dataset.type;
-          search();
-        });
-
-        input.addEventListener('input', () => {
-          window.clearTimeout(timer);
-          timer = window.setTimeout(search, 250);
-        });
-
-        form.addEventListener('submit', (event) => {
-          event.preventDefault();
-          window.clearTimeout(timer);
-          search();
-        });
-
-        // Close and empty search on Esc key
-        modal.querySelector('[data-search-close]')?.addEventListener('click', closeSearch);
-
-        // Close search modal when clicking outside the modal content or on result link
-        modal.addEventListener('click', (event) => {
-          const link = event.target.closest('[data-search-link]');
-
-          if (link) {
-            closeSearch();
-            return;
-          }
-
-          if (event.target === modal) {
-            closeSearch();
-          }
-        });
-      });
-    </script>
-  @endpush
-@endonce

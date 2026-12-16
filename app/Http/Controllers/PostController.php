@@ -24,8 +24,6 @@ use App\Models\Post;
 use App\Repositories\Interfaces\NewsInterface;
 use App\Repositories\Interfaces\PostInterface;
 use App\Services\ImageGenerator\ImageGenerator;
-use App\Services\SearchService;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
 class PostController extends Controller
@@ -33,13 +31,12 @@ class PostController extends Controller
     public function __construct(
         private PostInterface $repo,
         private NewsInterface $news,
-        private SearchService $searchService,
         private CreatePostAction $createPostAction,
         private UpdatePostAction $updatePostAction,
         private DeletePostAction $deletePostAction,
         private TogglePostStatusAction $togglePostStatusAction,
     ) {
-        $this->middleware(['auth', 'verified'])->except(['blogpost', 'viewPost', 'search', 'generateCover']);
+        $this->middleware(['auth', 'verified'])->except(['blogpost', 'viewPost', 'generateCover']);
     }
 
     public function blogpost(FilterRequest $request)
@@ -165,11 +162,6 @@ class PostController extends Controller
             'allhashtags' => $allhashtags,
             'categories' => $categories,
         ]);
-    }
-
-    public function search(Request $request)
-    {
-        return $this->searchService->getSearch($request);
     }
 
     public function create(CreatePostRequest $request)

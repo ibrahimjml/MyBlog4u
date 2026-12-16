@@ -12,10 +12,11 @@ use Illuminate\Http\JsonResponse;
 
 class SearchResponse
 {
-    public static function make(mixed $results, string $html, SearchType $type): JsonResponse {
+    public static function make(mixed $results, string $html, SearchType $type, array $counts = []): JsonResponse {
         if ($type === SearchType::ALL) {
             return response()->json([
                 'html' => $html,
+                'counts' => $counts,
                 'results' => [
                       'posts' => SearchPostResource::collection($results['posts']),
                       'users' => SearchUserResource::collection($results['users']),
@@ -28,6 +29,7 @@ class SearchResponse
 
         return response()->json([
             'html' => $html,
+            'counts' => $counts,
         ]);
     }
 }

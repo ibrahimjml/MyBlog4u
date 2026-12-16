@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 
 class PostFilterDTO
 {
-        public function __construct(
+    public function __construct(
         public readonly string $search,
         public readonly SearchType $type,
     ) {}
@@ -20,7 +20,7 @@ class PostFilterDTO
 
         return new self(
             search: $validated['search'],
-            type: SearchType::tryFrom($request->input('type', 'all')) ?? SearchType::ALL
+            type: SearchType::tryFrom((string) $request->input('type', 'all')) ?? SearchType::ALL,
         );
     }
 }
