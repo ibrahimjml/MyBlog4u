@@ -34,7 +34,7 @@
     <nav aria-labelledby="footer-site-title">
       <p id="footer-site-title" class="font-mono text-[11px] uppercase tracking-widest text-background/50">Site</p>
       <ul class="mt-3 flex flex-col gap-2 font-mono text-xs">
-        @foreach($footerPages as $page)
+        @foreach($custom_pages as $page)
           <li>
             <a href="{{ route('custom.page', $page->slug) }}"
               class="text-background/70 transition-colors hover:text-background">{{ $page->title }}</a>

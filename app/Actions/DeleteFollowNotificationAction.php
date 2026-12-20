@@ -2,9 +2,9 @@
 
 namespace App\Actions;
 
+use App\Models\Notification;
 use App\Models\User;
 use App\Notifications\FollowersNotification;
-use Illuminate\Notifications\DatabaseNotification;
 
 class DeleteFollowNotificationAction
 {
@@ -15,9 +15,10 @@ class DeleteFollowNotificationAction
       ->push($user->id)
       ->unique();
 
-    DatabaseNotification::where('type', FollowersNotification::class)
-      ->whereIn('notifiable_id', $notifiableIds)
-      ->whereJsonContains('data->follower_id', $follower->id)
-      ->delete();
+    Notification::deleteAndClearCache(
+      Notification::where('type', FollowersNotification::class)
+        ->whereIn('notifiable_id', $notifiableIds)
+        ->whereJsonContains('data->follower_id', $follower->id)
+    );
   }
 }

@@ -4,8 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\NotificationType;
 use App\Http\Controllers\Controller;
+use App\Models\Notification;
 use App\Services\Admin\NotificationService;
-use Illuminate\Notifications\DatabaseNotification;
 
 class NotificationsController extends Controller
 {
@@ -24,7 +24,7 @@ class NotificationsController extends Controller
 
     public function markasread($id){
 
-      $notification = DatabaseNotification::findOrFail($id);
+      $notification = Notification::findOrFail($id);
 
     if (is_null($notification->read_at)) {
         $notification->markAsRead();

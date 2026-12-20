@@ -3,9 +3,9 @@
 namespace App\Observers;
 
 use App\Events\PostReportEvent;
+use App\Models\Notification;
 use App\Models\PostReport;
 use App\Notifications\PostReportNotification;
-use Illuminate\Notifications\DatabaseNotification;
 
 class PostReportObserver
 {
@@ -35,9 +35,10 @@ class PostReportObserver
         $post->is_reported = $post->report_count > 0;
         $post->save();
 
-        DatabaseNotification::where('type', PostReportNotification::class)
-      ->whereJsonContains('data->post_id', $postReport->post->id)
-      ->delete();
+        Notification::deleteAndClearCache(
+          Notification::where('type', PostReportNotification::class)
+            ->whereJsonContains('data->post_id', $postReport->post->id)
+        );
     }
 
   

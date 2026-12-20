@@ -76,6 +76,11 @@ class User extends Authenticatable implements MustVerifyEmail
         return 'notifications.'.$this->id;
     }
 
+    public function notifications()
+    {
+        return $this->morphMany(Notification::class, 'notifiable')->latest();
+    }
+
     public function sendEmailVerificationNotification()
     {
         $this->notify(new VerifyEmailQueued);

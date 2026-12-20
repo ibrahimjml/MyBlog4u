@@ -1,8 +1,8 @@
 <?php
 namespace App\Helpers;
 
+use App\Models\Notification;
 use App\Models\User;
-use Illuminate\Notifications\DatabaseNotification;
 
 class CleanupNotifications
 {
@@ -18,10 +18,12 @@ class CleanupNotifications
         'commenter_username',
     ];
 
-    DatabaseNotification::where(function ($query) use ($user, $keys) {
-        foreach ($keys as $key) {
-            $query->orWhereJsonContains("data->{$key}", $user->username);
-        }
-    })->delete();
+    Notification::deleteAndClearCache(
+        Notification::where(function ($query) use ($user, $keys) {
+            foreach ($keys as $key) {
+                $query->orWhereJsonContains("data->{$key}", $user->username);
+            }
+        })
+    );
 }
 }

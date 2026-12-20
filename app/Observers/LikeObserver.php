@@ -4,10 +4,10 @@ namespace App\Observers;
 
 use App\Events\PostLikedEvent;
 use App\Models\Like;
+use App\Models\Notification;
 use App\Models\User;
 use App\Notifications\LikesNotification;
 use App\Services\ClearCacheService;
-use Illuminate\Notifications\DatabaseNotification;
 
 
 class LikeObserver
@@ -35,11 +35,12 @@ public function deleted(Like $like): void
         ->pluck('id')
         ->push($post->user_id); 
 
-    DatabaseNotification::where('type', LikesNotification::class)
-        ->whereIn('notifiable_id', $notifiableIds)
-        ->whereJsonContains('data->post_id', $post->id)
-        ->whereJsonContains('data->user_id', $liker->id)
-        ->delete();
+    Notification::deleteAndClearCache(
+        Notification::where('type', LikesNotification::class)
+            ->whereIn('notifiable_id', $notifiableIds)
+            ->whereJsonContains('data->post_id', $post->id)
+            ->whereJsonContains('data->user_id', $liker->id)
+    );
 }
 
 

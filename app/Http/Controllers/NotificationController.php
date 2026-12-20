@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Actions\ReadNotificationAction;
 use App\Http\Middleware\CheckIfBlocked;
+use App\Models\Notification;
 use Illuminate\Notifications\DatabaseNotification;
 
 class NotificationController extends Controller
@@ -38,7 +39,7 @@ class NotificationController extends Controller
 
     public function deleteAll()
     {
-        auth()->user()->notifications()->delete();
+        Notification::deleteAndClearCache(auth()->user()->notifications()->getQuery());
         toastr()->success('All notifications deleted successfully', ['timeOut' => 1000]);
 
         return back();
