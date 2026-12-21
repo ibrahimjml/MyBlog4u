@@ -11,6 +11,22 @@ use Spatie\Analytics\Facades\Analytics;
 use Spatie\Analytics\Period;
 class DashboardStatsService
 {
+  public function getCardStats(): array
+  {
+    return [
+      'user' => DB::table('users')->count(),
+      'post' => DB::table('posts')->count(),
+      'likes' => DB::table('likes')->count(),
+      'hashtags' => DB::table('hashtags')->count(),
+      'categories' => DB::table('categories')->count(),
+      'comments' => DB::table('comments')->count(),
+      'blocked' => DB::table('users')->where('is_blocked', 1)->count(),
+      'postreports' => DB::table('post_reports')->count(),
+      'profilereports' => DB::table('profile_reports')->count(),
+      'commentreports' => DB::table('comment_reports')->count(),
+    ];
+  }
+
   public function getStats($year)
   {
     $registeredusers = User::select(DB::raw('COUNT(*) as count'), DB::raw('MONTHNAME(created_at) as month'))
