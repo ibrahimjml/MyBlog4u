@@ -146,15 +146,15 @@ class SearchListHelper
                 'requiresAuth' => true
             ],
             [
-                'icon' => 'far fa-bookmark', 
+                'icon' => 'fas fa-tachometer-alt', 
                 'name' => 'Go to my dashboard', 
                 'path' => route('dashboard.index'), 
                 'requiresAuth' => true
             ],
             [
-                'icon' => 'far fa-image', 
-                'name' => 'Go to my posts', 
-                'path' => route('dashboard.posts'), 
+                'icon' => 'fas fa-chart-line', 
+                'name' => 'Go to my stats', 
+                'path' => route('dashboard.stats'), 
                 'requiresAuth' => true
             ],
             [

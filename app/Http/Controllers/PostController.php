@@ -180,7 +180,7 @@ class PostController extends Controller
 
             return response()->json([
                 'message' => 'Post created successfully.',
-                'redirect' => route('dashboard.posts'),
+                'redirect' => route('dashboard.index'),
             ]);
         }
 
@@ -199,7 +199,7 @@ class PostController extends Controller
         if (! $trashed) {
             toastr()->error('Failed to delete post, please try again', ['timeOut' => 1000]);
 
-            return redirect()->route('dashboard.posts');
+            return redirect()->route('dashboard.index');
         }
 
         session()->put('undo_post', [
@@ -211,7 +211,7 @@ class PostController extends Controller
 
         toastr()->success('Post deleted. You can undo this for '.Post::RESCUE_FOR_SECONDS.' seconds.', ['timeOut' => 2000]);
 
-        return redirect()->route('dashboard.posts');
+        return redirect()->route('dashboard.index');
     }
 
     public function restore($slug, RestorePostAction $restorePostAction)
@@ -233,7 +233,7 @@ class PostController extends Controller
 
             toastr()->error('The undo window has expired.', ['timeOut' => 2000]);
 
-            return redirect()->route('dashboard.posts');
+            return redirect()->route('dashboard.index');
         }
 
         $restored = $restorePostAction->execute($post);
@@ -246,12 +246,12 @@ class PostController extends Controller
         if (! $restored) {
             toastr()->error('This post can no longer be restored.', ['timeOut' => 2000]);
 
-            return redirect()->route('dashboard.posts');
+            return redirect()->route('dashboard.index');
         }
 
         toastr()->success('Post restored successfully', ['timeOut' => 1500]);
 
-        return redirect()->route('dashboard.posts');
+        return redirect()->route('dashboard.index');
     }
 
     public function toggleStatus($slug)
@@ -264,12 +264,12 @@ class PostController extends Controller
         if (! $updated) {
             toastr()->error('This post status cannot be changed.', ['timeOut' => 1500]);
 
-            return redirect()->route('dashboard.posts');
+            return redirect()->route('dashboard.index');
         }
 
         toastr()->success('Post status updated to '.$updated->status->label(), ['timeOut' => 1500]);
 
-        return redirect()->route('dashboard.posts');
+        return redirect()->route('dashboard.index');
     }
 
     public function editpost($slug)
@@ -306,13 +306,13 @@ class PostController extends Controller
 
             return response()->json([
                 'message' => 'Post updated successfully.',
-                'redirect' => route('dashboard.posts'),
+                'redirect' => route('dashboard.index'),
             ]);
         }
 
         toastr()->success('Post updated successfully', ['timeOut' => 1000]);
 
-        return redirect()->route('dashboard.posts');
+        return redirect()->route('dashboard.index');
     }
 
     private function getReportReasons()

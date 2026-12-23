@@ -108,4 +108,15 @@ class PostPolicy
       return $user->id === $post->user_id;
     }
 
+    public function viewStats(User $user, Post $post): bool
+    {
+      if ($post->trashed_at !== null) {
+        return false;
+      }
+
+      return $user->id === $post->user_id
+        || $user->hasPermission('post.view')
+        || $user->hasPermission('post.update');
+    }
+
 }

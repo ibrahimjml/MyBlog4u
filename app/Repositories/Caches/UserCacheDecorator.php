@@ -41,13 +41,6 @@ class UserCacheDecorator implements UserInterface
                 $this->repo->getUserActivities($user, $dto)
             );
     }
-    public function getAllPosts(User $user, Fluent $sort, int $perPage, int $page): LengthAwarePaginator
-    {
-         $key = sprintf('user_dashboard_posts:user:%d:sort:%s:perpage:%d:page:%d', $user->id, md5(json_encode($sort)), $perPage, $page);
-
-         return Cache::tags(['user_dashboard_posts', "user_posts:{$user->id}"])
-            ->remember($key, now()->endOfDay(), fn () => $this->repo->getAllPosts($user,$sort,$perPage,$page));
-    }
 
     public function getPaginatedConnections(User $user, FollowingListDTO $dto): LengthAwarePaginator
     {

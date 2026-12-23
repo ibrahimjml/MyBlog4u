@@ -7,11 +7,10 @@
       'active' => request()->routeIs('dashboard.index'),
     ],
     [
-      'label' => 'My posts',
-      'icon' => 'fas fa-book',
-      'url' => route('dashboard.posts'),
-      'active' => request()->routeIs('dashboard.posts'),
-      'count' => $total_posts,
+      'label' => 'Analytics',
+      'icon' => 'fas fa-chart-line',
+      'url' => route('dashboard.stats'),
+      'active' => request()->routeIs('dashboard.stats', 'dashboard.post.stats'),
     ],
     [
       'label' => 'Followers',

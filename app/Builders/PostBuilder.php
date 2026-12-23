@@ -3,8 +3,10 @@
 namespace App\Builders;
 
 use App\DTOs\BlogFilterDTO;
+use App\DTOs\Dashboard\PostsOverviewDTO;
 use App\Enums\Blog\BlogSort;
 use App\Enums\Blog\BlogTab;
+use App\Enums\Dashboard\PostOverviewSort;
 use App\Enums\PostStatus;
 use App\Enums\ProfileArticleSort;
 use App\Models\Hashtag;
@@ -140,21 +142,7 @@ class PostBuilder extends Builder
 
         return $this;
     }
-    // my dashboard sort
-     public function forMyDashboardSort(string $sort): self
-    {
-       match ($sort) {
-            'latest' => $this->latest(),
-            'oldest' => $this->oldest(),
-            'published' => $this->filterByStatus(PostStatus::PUBLISHED),
-            'draft' => $this->filterByStatus(PostStatus::DRAFT),
-            'pending' => $this->filterByStatus(PostStatus::PENDING),
-            'scheduled' => $this->filterByStatus(PostStatus::SCHEDULED),
-            default => $this->latest(),
-        };
-
-        return $this;
-    }
+   
       public function filterByStatus(PostStatus $status): self
     {
         return $this->where('status', $status->value);
@@ -177,9 +165,23 @@ class PostBuilder extends Builder
             ->when($filter->featured, fn(PostBuilder $q) => $q->featured())
             ->when($filter->reported, fn(PostBuilder $q) => $q->reported());
     }
-    public function DashboardFilter(Fluent $filter): self
+
+    public function postsOverview(PostsOverviewDTO $dto): self
     {
-        return $this->when($filter->sort, fn(PostBuilder $q, $sort) => $q->forMyDashboardSort($sort));
+        return $this
+            ->when($dto->search, fn (PostBuilder $q, string $search) => $q->where('title', 'like', "%{$search}%"))
+            ->when($dto->tab->status(), fn (PostBuilder $q, PostStatus $status) => $q->where('status', $status->value))
+            ->sortPostsOverview($dto->sort);
+    }
+
+    private function sortPostsOverview(PostOverviewSort $sort): self
+    {
+        return match ($sort) {
+            PostOverviewSort::RECENT         => $this->latest('posts.created_at'),
+            PostOverviewSort::MOST_LIKED     => $this->orderByDesc('likes_count')->latest('posts.created_at'),
+            PostOverviewSort::MOST_COMMENTED => $this->orderByDesc('totalcomments_count')->latest('posts.created_at'),
+            PostOverviewSort::MOST_VIEWED    => $this->orderByDesc('views')->latest('posts.created_at'),
+        };
     }
 
 }

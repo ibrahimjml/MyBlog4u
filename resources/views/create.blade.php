@@ -24,7 +24,7 @@
         </p>
       </div>
 
-      <a href="{{ route('dashboard.posts') }}"
+      <a href="{{ route('dashboard.index') }}"
         class="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2 font-mono text-xs text-foreground transition-colors hover:bg-secondary">
         <i class="fas fa-arrow-left text-primary" aria-hidden="true"></i>
         back to my dashboard
@@ -267,7 +267,7 @@
           </div>
         </div>
         <div class="mt-2 flex items-center gap-2">
-           <a href="{{ route('dashboard.posts') }}"
+           <a href="{{ route('dashboard.index') }}"
               class="rounded-full border border-border bg-card px-4 py-2 font-mono text-xs text-foreground transition-colors hover:bg-secondary">
               Cancel
             </a>

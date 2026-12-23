@@ -32,14 +32,18 @@
 | home page | activity page |
 | :---: | :---: |
 | ![profile-home](https://i.postimg.cc/cHT7HTQZ/profile-home.png) | ![profile-activity](https://i.postimg.cc/k5Qvr7Gm/profile-activity.png) |
-|                                   aboutme page                              |
-| ![profile-aboutme](https://i.postimg.cc/0NR0Hz8t/profile-aboutme.png) |
+|                                   aboutme page                              | Lists page |
+| ![profile-aboutme](https://i.postimg.cc/0NR0Hz8t/profile-aboutme.png) | ![profile-my-lists.png](https://i.postimg.cc/vZFXqT8z/profile-my-lists.png) |
 
 ### User Dashboard
 
-| My dashboard page |
-| :---: |
-| ![My-Dashboard](https://i.postimg.cc/Pr74Y60J/My-Dashboard.png) |
+| My dashboard Overview | my posts |
+| :---: | :---: |
+| ![dashboard-overview.png](https://i.postimg.cc/Hs7B9XmV/dashboard-overview.png) | ![dashboard-myposts.png](https://i.postimg.cc/FsJDV3v1/dashboard-myposts.png) |
+|                                   Analytics 1                             | Analytics 2 |
+| ![dashboard-stats-1.png](https://i.postimg.cc/WbJXwgVF/dashboard-stats-1.png) | ![dashboard-stats-2.png](https://i.postimg.cc/Pr82QYHv/dashboard-stats-2.png) |
+|     single post stats      | My Library |
+| ![Screenshot-2026-12-23-151426.png](https://i.postimg.cc/Kvkx7qRh/Screenshot-2026-12-23-151426.png) |  ![dashboard-library.png](https://i.postimg.cc/kMHTSw0D/dashboard-library.png) |
 
 ### User Settings
 

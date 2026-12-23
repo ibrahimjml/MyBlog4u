@@ -35,6 +35,7 @@ MyBlog4u is a scalable, production-ready social networking platform comes with a
 ### 👤 Creator Dashboard and Editor
   
   - **Creator Dashboard:** Dasboard page with multiple stats and pages, pin unpin posts, profile views, custom social links.
+  - **Dashboard Analytics:** Global stats for comments, posts, reactions, new followers, lists, with mutiple filtration ('all time','week','month'). Creators has view stats for each post to keep tracking all posts.
   - **Rich Text Editor:** Powered by TinyMCE,responsive and sticky toolbar.
   - **Media Integration:** By TinyMCE creators can upload multiple images into arcticle editable and deletable with image zoom preview.
   - **Hashtags and Categories** Creators can write new up to 4 hashtags on article or select most popular if exists, and choose one category.

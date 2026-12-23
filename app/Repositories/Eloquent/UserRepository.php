@@ -78,16 +78,6 @@ class UserRepository implements UserInterface
         );
     }
 
-    public function getAllPosts(User $user, Fluent $sort, int $perPage, int $page): LengthAwarePaginator
-    {
-        return $user->posts()
-             ->withCount(['likes', 'comments'])
-             ->with(['hashtags','categories'])
-             ->DashboardFilter($sort)
-             ->paginate($perPage,['*'],'my_posts',$page)
-             ->withQueryString();
-    }
-
     public function getPaginatedConnections(User $user, FollowingListDTO $dto): LengthAwarePaginator
     {
         return $user->{$dto->tab->relation()}()

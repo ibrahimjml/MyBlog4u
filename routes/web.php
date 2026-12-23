@@ -99,7 +99,8 @@ Route::controller(DashboardController::class)
     ->prefix('dashboard')
     ->name('dashboard.')->group(function () {
         Route::get('/', 'overview')->name('index');
-        Route::get('/posts', 'posts')->name('posts');
+        Route::get('/posts/{post:slug}/stats', 'postStats')->name('post.stats');
+        Route::get('/stats', 'stats')->name('stats');
         Route::get('/followers', 'followers')->name('followers');
         Route::get('/pending-followers', 'pending_followers')->name('pending.followers');
         Route::get('/followings', 'followings')->name('followings');

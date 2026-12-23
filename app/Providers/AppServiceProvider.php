@@ -9,9 +9,11 @@ use App\Models\{BookmarkList, Category, Like, Post, PostReport, Setting, SmtpSet
 use App\Observers\{ BookmarkListObserver, LikeObserver, PostObserver, PostReportObserver, CategoryObserver, UserObserver};
 use App\Repositories\Caches\BookmarkListCacheDecorator;
 use App\Repositories\Caches\CategoryCacheDecorator;
+use App\Repositories\Caches\DashboardCacheDecorator;
 use App\Repositories\Caches\NewsCacheDecorator;
 use App\Repositories\Caches\UserCacheDecorator;
 use App\Repositories\Eloquent\BookmarkListRepository;
+use App\Repositories\Eloquent\DashboardRepository;
 use App\Repositories\Eloquent\NewsRepository;
 use App\Repositories\Eloquent\PostRepository;
 use App\Repositories\Caches\PostCacheDecorator;
@@ -21,6 +23,7 @@ use App\Repositories\Eloquent\TagRepository;
 use App\Repositories\Eloquent\UserRepository;
 use App\Repositories\Interfaces\BookmarkListInterface;
 use App\Repositories\Interfaces\CategoryInterface;
+use App\Repositories\Interfaces\DashboardInterface;
 use App\Repositories\Interfaces\NewsInterface;
 use App\Repositories\Interfaces\PostInterface;
 use App\Repositories\Interfaces\TagInterface;
@@ -65,6 +68,13 @@ class AppServiceProvider extends ServiceProvider
         return new PostCacheDecorator($app->make(PostRepository::class));
       }
       return $app->make(PostRepository::class);
+    });
+
+    $this->app->bind(DashboardInterface::class, function ($app) {
+      if (config('cache.enabled')) {
+        return new DashboardCacheDecorator($app->make(DashboardRepository::class));
+      }
+      return $app->make(DashboardRepository::class);
     });
 
     $this->app->bind(TagInterface::class, function ($app) {

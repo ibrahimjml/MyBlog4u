@@ -2,53 +2,65 @@
 
 namespace App\Http\Controllers\User;
 
+use App\DTOs\Dashboard\PostsOverviewDTO;
+use App\DTOs\Dashboard\StatsFilterDTO;
 use App\Enums\FollowerStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\CheckIfBlocked;
+use App\Http\Requests\App\PostsOverviewRequest;
+use App\Http\Requests\App\StatsRequest;
+use App\Models\Post;
+use App\Repositories\Interfaces\DashboardInterface;
 use App\Repositories\Interfaces\UserInterface;
-use Illuminate\Http\Request;
 use Illuminate\Support\Fluent;
 
 class DashboardController extends Controller
 {
   public function __construct(
-    protected UserInterface $repo
+    protected UserInterface $repo,
+    protected DashboardInterface $dashboard,
   ){
     $this->middleware(['auth', 'verified', CheckIfBlocked::class]);
    }
 
-  public function overview(Request $request)
+  public function overview(PostsOverviewRequest $request)
   {
-    $posts = $request->user()->posts();
+    $user = $request->user();
+    $filter = PostsOverviewDTO::fromRequest($request);
+    $posts = $this->dashboard->getPostsOverview($user, $filter);
+    $totals = $this->dashboard->getOverviewTotals($user);
 
-    $totallikes = $posts->sum('likes_count');
-    $totalPostViews = $posts->sum('views');
-    $totalPendingPosts   = $request->user()->posts()->pending()->count();
-    $totalPublishedPosts = $request->user()->posts()->published()->count();
-    $totalDraftPosts     = $request->user()->posts()->draft()->count();
-    $totalScheduledPosts = $request->user()->posts()->scheduled()->count();
+    return view('dashboard.overview', $this->sharedData(array_merge($totals, [
+      'posts' => $posts,
+      'filter' => $filter,
+    ])));
+  }
 
-    return view('dashboard.overview', $this->sharedData([
-      'total_likes'           => $totallikes,
-      'total_post_views'      => $totalPostViews,
-      'total_pending_posts'   => $totalPendingPosts,
-      'total_published_posts' => $totalPublishedPosts,
-      'total_draft_posts'     => $totalDraftPosts,
-      'total_scheduled_posts' => $totalScheduledPosts,
+  public function stats(StatsRequest $request)
+  {
+    $user = $request->user();
+    $filter = StatsFilterDTO::fromRequest($request);
+    $stats = $this->dashboard->getUserStats($user, $filter->period);
+
+    return view('dashboard.stats', $this->sharedData([
+      'stats' => $stats,
+      'filter' => $filter,
+      'period' => $filter->period,
     ]));
   }
 
-  public function posts()
+  public function postStats(Post $post, StatsRequest $request)
   {
-    $sort = new Fluent(request()->only('sort'));
-    $perPage = (int) request()->get('perpage', 10);
-    $page = (int) request()->get('my_posts', 1);
-    $user = request()->user();
+    $this->authorize('viewStats', $post);
 
-    $posts = $this->repo->getAllPosts($user,$sort,$perPage,$page);
+    $filter = StatsFilterDTO::fromRequest($request);
+    $stats = $this->dashboard->getPostStats($post, $filter->period);
 
-    return view('dashboard.myposts', $this->sharedData([
-      'posts' => $posts,
+    return view('dashboard.post-stats', $this->sharedData([
+      'post' => $post,
+      'stats' => $stats,
+      'filter' => $filter,
+      'period' => $filter->period,
     ]));
   }
 

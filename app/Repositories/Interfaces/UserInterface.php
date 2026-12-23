@@ -41,17 +41,6 @@ interface UserInterface
    public function getUserActivities(User $user, UserActivityDTO $dto): LengthAwarePaginator;
 
    /**
-    * Get a user's dashboard posts.
-    *
-    * @param  \App\Models\User  $user
-    * @param  \Illuminate\Support\Fluent  $sort
-    * @param  int  $perPage
-    * @param  int  $page
-    * @return \Illuminate\Contracts\Pagination\LengthAwarePaginator
-    */
-   public function getAllPosts(User $user, Fluent $sort, int $perPage, int $page): LengthAwarePaginator;
-
-   /**
     * Get a user's followers or followings.
     *
     * @param  \App\Models\User  $user

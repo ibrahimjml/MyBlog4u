@@ -5,6 +5,7 @@ export default {
     "./resources/**/*.blade.php",
     "./resources/**/*.js",
     "./resources/**/*.vue",
+    "./app/Helpers/**/*.php",
     "./node_modules/flowbite/**/*.js",
     
   ],
