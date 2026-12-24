@@ -1,5 +1,4 @@
 import './echo';
-import './notifications';
 
 import axios from 'axios';
 window.axios = axios;

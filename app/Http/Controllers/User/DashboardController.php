@@ -5,14 +5,16 @@ namespace App\Http\Controllers\User;
 use App\DTOs\Dashboard\PostsOverviewDTO;
 use App\DTOs\Dashboard\StatsFilterDTO;
 use App\Enums\FollowerStatus;
+use App\Enums\NotificationType;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\CheckIfBlocked;
 use App\Http\Requests\App\PostsOverviewRequest;
 use App\Http\Requests\App\StatsRequest;
 use App\Models\Post;
+use App\Queries\NotificationQuery;
 use App\Repositories\Interfaces\DashboardInterface;
 use App\Repositories\Interfaces\UserInterface;
-use Illuminate\Support\Fluent;
+use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
@@ -71,6 +73,28 @@ class DashboardController extends Controller
 
     return view('dashboard.followers', $this->sharedData([
       'people' => $followers,
+    ]));
+  }
+
+  public function notifications(Request $request)
+  {
+    $type = $request->query('type');
+    $type = in_array($type, [null, '', 'all'], true) ? null : $type;
+
+    $notifications = NotificationQuery::getAll($request->user(), $type);
+
+    if ($request->ajax() || $request->expectsJson()) {
+      $html = view('dashboard.partials.notifications-ajax', [
+        'notifications' => $notifications,
+      ])->render();
+
+      return infinite_scroll_response($html, $notifications);
+    }
+
+    return view('dashboard.notifications', $this->sharedData([
+      'notifications' => $notifications,
+      'filters' => NotificationType::filterOptions(),
+      'activeType' => $type ?? 'all',
     ]));
   }
 

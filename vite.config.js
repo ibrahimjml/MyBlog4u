@@ -16,6 +16,7 @@ export default defineConfig({
               'resources/js/dashboard/stats.js',
               'resources/js/twofactor/twofactor.js',
               'resources/js/timezone/timezone.js',
+              'resources/js/notifications/notification.js',
               'resources/css/custom/auth-animate.css'
               ],
       refresh: true,

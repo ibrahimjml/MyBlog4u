@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Actions\ReadNotificationAction;
 use App\Http\Middleware\CheckIfBlocked;
 use App\Models\Notification;
+use App\Queries\NotificationQuery;
 use Illuminate\Notifications\DatabaseNotification;
 
 class NotificationController extends Controller
@@ -47,6 +48,8 @@ class NotificationController extends Controller
 
     public function render(DatabaseNotification $notification)
     {
+        $notification = NotificationQuery::mapNotification($notification);
+
         return response()->json([
             'html' => view('components.notification', compact('notification'))->render(),
         ]);

@@ -1,6 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 
+@push('vite')
+  @vite('resources/js/notifications/notification.js')
+@endpush
+
 <head>
   <x-head />
 </head>

@@ -31,7 +31,7 @@ class ViewServiceProvider extends ServiceProvider
   private function setNotificationsMenuData()
   {
     view::composer('partials.notifications-menu', function ($view) {
-      $view->with(NotificationQuery::getMenuData(auth()->user()));
+      $view->with(NotificationQuery::getLimit(auth()->user()));
     });
   }
   

@@ -34,9 +34,9 @@ use App\Http\Middleware\CheckIfBlocked;
 use App\Services\Sitemap\SitemapManager;
 use Illuminate\Support\Facades\Route;
 
-// home feed
+/*======================== Home Feed ========================*/
 Route::get('/', HomeController::class)->name('home');
-// sitemap
+/*======================== Sitemap(xml,rss) ========================*/
 Route::get('/{key}.{extension}', SitemapController::class)
     ->where('key', '^' . collect(SitemapManager::getKeys())
         ->map(fn (string $key) => '(?:'.preg_quote($key, '/').')')->implode('|').'$')
@@ -46,18 +46,15 @@ Route::get('/{key}.{extension}', SitemapController::class)
 Route::controller(PostController::class)
     ->middleware(CheckIfBlocked::class)
     ->group(function () {
-// image preview for cover and og graph
+/*======================== Image Preview(og graph, main cover) ========================*/
 Route::get('/post/{type}/{post:slug}.png', 'generateCover')
     ->whereIn('type', ['cover', 'og'])
     ->name('posts.cover');
-// blog feed
+/*======================== Blog Feed ========================*/
 Route::get('/blog', 'blogpost')->name('blog');
-// post view page
 Route::get('/post/{post:slug}', 'viewPost')->name('single.post');
-// create view page
 Route::get('/createpage', 'createpage')->name('createpage');
 Route::post('/create', 'create')->name('create');
-// edit view page
 Route::get('/post/edit/{slug}', 'editpost')
    ->middleware('password.confirm')
    ->name('edit.post');
@@ -73,19 +70,19 @@ Route::delete('/post/{slug}', 'delete')
 Route::post('/post/{slug}/restore', 'restore')
    ->name('restore.post');
 });
-//recent posts page by hashtag
+/*======================== Hashtag ========================*/
 Route::get('/hashtag/{hashtag:name}', HashtagController::class)->name('viewhashtag');
-//recent posts page by category
+/*======================== Category ========================*/
 Route::get('/category/{category:name}', CategoryController::class)->name('viewcategory');
-// latest scraped news
+/*======================== Scraped News ========================*/
 Route::get('/discover-news', NewsController::class)->name('news');
-// scrap cron run
+/*======================== Global Cron to Scrap News ========================*/
 Route::get('/scraping/cron/{token}', [ScrapSettingController::class, 'cronRun'])->name('cron.run');
-// custom pages
+/*======================== Custom Pages ========================*/
 Route::get('/c/{page:slug}', [CustomPageController::class, 'show'])->name('custom.page');
 
 
-// Rich editor handle upload
+/*======================== Rich Editor ========================*/
 Route::middleware(['auth', 'verified', CheckIfBlocked::class])->group(function () {
     Route::post('/upload-image', [TinyMCEController::class, 'uploadImage'])
         ->middleware('throttle:10,1')
@@ -94,7 +91,7 @@ Route::middleware(['auth', 'verified', CheckIfBlocked::class])->group(function (
         ->middleware('throttle:60,1')
         ->name('tinymce.delete');
 });
-// user dashboard
+/*======================== User Dashboard ========================*/
 Route::controller(DashboardController::class)
     ->prefix('dashboard')
     ->name('dashboard.')->group(function () {
@@ -102,10 +99,11 @@ Route::controller(DashboardController::class)
         Route::get('/posts/{post:slug}/stats', 'postStats')->name('post.stats');
         Route::get('/stats', 'stats')->name('stats');
         Route::get('/followers', 'followers')->name('followers');
+        Route::get('/notifications', 'notifications')->name('notifications');
         Route::get('/pending-followers', 'pending_followers')->name('pending.followers');
         Route::get('/followings', 'followings')->name('followings');
     });
-// my library (bookmark lists)
+/*======================== Library ========================*/
 Route::controller(LibraryController::class)
    ->prefix('dashboard')
    ->as('library-list.')
@@ -126,7 +124,7 @@ Route::put('{list}/posts/{post:slug}/note', 'updateNote')
      ->name('posts.note');
 });    
 
-// profile
+/*======================== User Profile ========================*/
 Route::controller(ProfileController::class)
     ->prefix('/@{user:username}')
     ->name('profile.')
@@ -139,7 +137,7 @@ Route::controller(ProfileController::class)
         Route::get('list/{listSlug}', 'bookmarkList')->name('list');
 
     });
-// profile connections (following / followers)
+/*======================== User Connections(following,followers) ========================*/
 Route::controller(UserFollowingController::class)
     ->prefix('/@{user:username}')
     ->name('profile.')
@@ -147,7 +145,7 @@ Route::controller(UserFollowingController::class)
         Route::get('following', 'following')->name('following');
         Route::get('followers', 'followers')->name('followers');
 });
-// settings
+/*======================== User Settings ========================*/
 Route::prefix('settings')
     ->middleware('password.confirm')
     ->group(function () {
@@ -160,28 +158,28 @@ Route::controller(InfoSettingController::class)
         Route::delete('delete/cover', 'delete_cover')->name('cover.destroy');
         Route::delete('delete/custom-link/{id}', 'destroy_link')->name('destroy.customlink');
 });
-
+/*======================== User Account Management ========================*/
 Route::controller(AccountSettingController::class)
     ->group(function () {
         Route::get('account', 'profile_account')->name('account');
         Route::put('account', 'update_account')->name('update.account');
         Route::delete('account-delete', 'deleteaccount')->name('account.delete');
 });
-
+/*======================== User Privacy Management ========================*/
 Route::controller(PrivacySettingController::class)
     ->group(function () {
         Route::get('privacy', 'account_privacy')->name('account.privacy');
         Route::post('privacy', 'profile_visibility')->name('profile.visibility');
         Route::post('privacy/following-list', 'following_list_visibility')->name('privacy.following-list');
 });
-
+/*======================== User Active Sessions Management ========================*/
 Route::controller(SessionsSettingController::class)
     ->group(function () {
         Route::get('sessions', 'active_sessions')->name('active.sessions');
         Route::delete('sessions/{activeSession}', 'logout_session')->name('active.sessions.destroy');
     });
 
-// two factor management
+/*======================== User Two Factor Management ========================*/
 Route::controller(TwoFactorSettingController::class)
     ->group(function () {
         Route::get('security', 'two_factor_view')->name('two.factor.view');
@@ -191,7 +189,7 @@ Route::controller(TwoFactorSettingController::class)
         Route::get('/download-recovery-codes', 'downloadRecoveryCodes')->name('download.recovery.codes');
         Route::put('/regenerate-recovery-codes', 'regenerate')->name('regenerate.recovery.codes');
     });
-// two factor trusted devices
+/*======================== User Trusted Devices Management ========================*/
 Route::controller(TrustedDeviceController::class)
     ->prefix('trusted-devices')
     ->as('trusted-devices.')
@@ -201,26 +199,26 @@ Route::controller(TrustedDeviceController::class)
         Route::delete('/', 'destroyAll')->name('destroy-all');
     });
 });
-// qrcode generator
+/*======================== User Profile Qrcode ========================*/
 Route::get('/qr-code', QrcodeController::class)->name('qr-code.image');
-// toggle pin/unpin
+/*======================== User Profile Toggle Pin/Unpin ========================*/
 Route::post('/toggle/{post}/pin', [PinController::class, 'togglePin'])->name('toggle.pin');
 Route::controller(PublicController::class)
     ->group(function () {
-// Like
+/*======================== Toggle Like ========================*/
 Route::post('/post/{post}/like', 'like');
-// Follow
+/*======================== Follow ========================*/
 Route::post('/user/{user}/togglefollow', 'toggleFollow')->name('toggle.follow');
 Route::post('/follow-request/accept/{follower}', 'accept')->name('follow.accept');
 Route::delete('/follow-request/reject/{follower}', 'reject')->name('follow.reject');
 Route::delete('/follower/remove/{follower}', 'removeFollower')->name('follower.remove');
 Route::post('/following/unfollow/{user}', 'unfollow')->name('following.unfollow');
-// save to bookmark (guest) or (auth)
+/*======================== Bookmark Save for(guest,auth) ========================*/
 Route::post('/saved-post', 'save')->name('saved-post');
-// saved bookmarks (guest)
+/*======================== Bookmarks(guest) ========================*/
 Route::get('/bookmarks', 'getsavedposts')->name('bookmarks');
 });
-// ajax bookmark list
+/*======================== Ajax User Lists ========================*/
 Route::controller(BookmarkListController::class)
     ->prefix('bookmark-lists')
     ->name('bookmark-lists.')
@@ -230,7 +228,7 @@ Route::controller(BookmarkListController::class)
         Route::post('/', 'store')->name('store');
         Route::post('sync', 'sync')->name('sync');
     });
-// save others public list
+/*======================== Save User Lists ========================*/
 Route::controller(UserListController::class)
     ->prefix('user-list')
     ->name('user-list.')
@@ -239,7 +237,7 @@ Route::controller(UserListController::class)
         Route::post('{listUuid}/save', 'store')->name('save')->whereUuid('listUuid');
         Route::delete('{listUuid}/save', 'destroy')->name('unsave')->whereUuid('listUuid');
     });
-// Search
+/*======================== Global Search with Recent ========================*/
 Route::controller(SearchController::class)
     ->prefix('search')
     ->group(function () {
@@ -248,7 +246,7 @@ Route::controller(SearchController::class)
         Route::post('/log', 'log')->name('search.log')->middleware(['auth', 'throttle:60,1']);
         Route::delete('/history', 'clear')->name('search.history.clear')->middleware(['auth', 'throttle:10,1']);
     });
-// Comments
+/*======================== Comments ========================*/
 Route::controller(CommentController::class)
     ->group(function () {
 Route::get('/posts/{post}/comments', 'loadMore')->name('posts.comments.load');
@@ -256,17 +254,17 @@ Route::post('/comment/{post}', 'createComment');
 Route::post('/reply/{comment}', 'reply')->name('comment.reply');
 Route::put('/comment/edit/{comment}', 'editComment')->name('edit.comment');
 Route::delete('/comment/{comment}', 'deleteComment')->name('delete.comment');
-// mention suer
+/*======================== User Mentions ========================*/
 Route::get('/users/search', 'search_mentioned');
 });
-// reports
+/*======================== Reports ========================*/
 Route::prefix('/reports')->group(function () {
     Route::post('/post/{post}', [ReportPostController::class, 'report_post'])->name('post.report');
     Route::post('/profile/{user:username}', [ReportProfileController::class, 'report_profile'])->name('profile.report');
     Route::post('/comment/{comment}', [ReportCommentController::class, 'report_comment'])->name('comment.report');
 });
 
-// notifications
+/*======================== Notifications ========================*/
 Route::controller(NotificationController::class)
     ->group(function () {
 Route::get('/notifications/{id}/read', 'markasread')->name('notifications.read');

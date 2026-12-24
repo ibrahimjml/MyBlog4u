@@ -11,9 +11,8 @@ use Illuminate\Support\Facades\Cache;
 class Notification extends DatabaseNotification
 {
     use HasFactory;
-    protected $casts = [
-        'data' => 'array', 
-    ];
+
+    protected $casts = [ 'data' => 'array' ];
 
     protected static function booted(): void
     {
@@ -23,7 +22,7 @@ class Notification extends DatabaseNotification
 
     public static function cacheKeyFor(int|string $notifiableId): string
     {
-        return 'notifications_menu_data:'.$notifiableId;
+        return 'notifications_menu_data:v2:'.$notifiableId;
     }
 
     public static function clearMenuCache(int|string|null $notifiableId): void

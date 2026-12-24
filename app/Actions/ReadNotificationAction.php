@@ -22,10 +22,19 @@ class ReadNotificationAction
             }
         }
 
-        if (in_array($type, array_map(fn ($e) => $e->value, NotificationType::postRelated()), true)) {
+        $postTypes = array_map(
+            fn ($e) => $e->value,
+            array_merge(NotificationType::postRelated(), NotificationType::system())
+        );
+
+        $userTypes = array_map(fn ($e) => $e->value, NotificationType::userRelated());
+
+        if (in_array($type, $postTypes, true)) {
             return to_route('single.post', $data['post_link']);
-        } elseif (in_array($type, array_map(fn ($e) => $e->value, NotificationType::userRelated()), true)) {
+        } elseif (in_array($type, $userTypes, true)) {
             return to_route('profile.home', $username);
         }
+
+        return back();
     }
 }

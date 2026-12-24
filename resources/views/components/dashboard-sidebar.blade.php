@@ -34,6 +34,13 @@
       'count' => $user->followings_count,
     ],
     [
+      'label' => 'My notifications',
+      'icon' => 'fas fa-bell',
+      'url' => route('dashboard.notifications'),
+      'active' => request()->routeIs('dashboard.notifications'),
+      'count' => $user->unreadNotifications()->count(),
+    ],
+    [
       'label' => 'My library',
       'icon' => 'fas fa-bookmark',
       'url' => route('library-list.index'),

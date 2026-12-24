@@ -9,34 +9,9 @@
   <link rel="stylesheet" href="{{ asset('assets/vendor/@fortawesome/fontawesome-free/css/all.min.css') }}" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css">
   @stack('header')
-  @vite(['resources/css/app.css', 'resources/js/app.js'])
+  @vite(['resources/css/app.css', 'resources/js/app.js', 'resources/js/notifications/notification.js'])
   @stack('vite')
-  <style>
-    .notification-menu {
-      display: none;
-      position: absolute;
-      top: 2.75rem;
-      right: 0;
-      line-height: 1.5;
-      text-align: left;
-      z-index: 50;
-    }
-
-    .notification-menu.is-open {
-      display: block !important;
-    }
-
-    @media (max-width: 640px) {
-      .notification-menu {
-        position: fixed;
-        top: 4.5rem;
-        left: 0.5rem;
-        right: 0.5rem;
-        max-height: calc(100vh - 5rem);
-        overflow: hidden;
-      }
-    }
-  </style>
+  
 </head>
 <body class="min-h-screen bg-background font-sans text-foreground antialiased">
   <header id="header" class="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur">
@@ -52,17 +27,6 @@
       </div>
 
       <div class="flex items-center gap-3">
-        <div class="relative">
-          <div data-notification-trigger role="button" tabindex="0" aria-label="Notifications"
-            class="relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border border-border text-muted-foreground transition-colors hover:border-primary hover:text-primary">
-            <span
-              class="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 font-mono text-[10px] font-bold text-primary-foreground">
-              {{ auth()->user()->unreadNotifications->count() }}
-            </span>
-            <i class="fas fa-bell" aria-hidden="true"></i>
-          </div>
-          @include('partials.notifications-menu')
-        </div>
 
         <a href="{{ route('profile.home', $user->username) }}"
           class="block h-10 w-10 shrink-0 overflow-hidden rounded-full border-2 border-border transition-colors hover:border-primary"
@@ -104,29 +68,6 @@
         if (!trigger.contains(event.target) && !notifications.contains(event.target)) {
           notifications.classList.remove('is-open');
         }
-      });
-    });
-
-    document.querySelectorAll('.filter-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const menu = btn.closest('.notification-menu');
-        const filter = btn.dataset.type;
-
-        if (!menu) {
-          return;
-        }
-
-        menu.querySelectorAll('.filter-btn').forEach((button) => {
-          button.classList.remove('active', 'bg-primary', 'text-primary-foreground');
-          button.classList.add('bg-secondary', 'text-muted-foreground');
-        });
-
-        btn.classList.add('active', 'bg-primary', 'text-primary-foreground');
-        btn.classList.remove('bg-secondary', 'text-muted-foreground');
-
-        menu.querySelectorAll('.notification-item').forEach((item) => {
-          item.style.display = filter === 'all' || item.dataset.type === filter ? 'flex' : 'none';
-        });
       });
     });
 

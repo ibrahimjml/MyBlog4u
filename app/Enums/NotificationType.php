@@ -45,25 +45,63 @@ enum NotificationType:string
         self::NEWUSER       => 'get notified when a new user join platform.',
       };
     }
+    public static function filterOptions(): array
+    {
+        $types = array_merge(
+            self::postRelated(),
+            self::userRelated(),
+            self::system()
+        );
+
+        return array_merge(
+            [['value' => 'all', 'label' => 'All']],
+            array_map(
+                fn (self $type): array => ['value' => $type->value, 'label' => $type->label()],
+                $types
+            )
+        );
+    }
+
+    public function icon(): string
+    {
+      return match ($this) {
+        self::LIKE          => 'fas fa-heart',
+        self::POSTCREATED   => 'fas fa-pen',
+        self::POSTAPPROVED  => 'fas fa-check-circle',
+        self::COMMENTS      => 'fas fa-comment',
+        self::REPORT        => 'fas fa-flag',
+        self::FOLLOW        => 'fas fa-user-plus',
+        self::FOLLOWACCEPT  => 'fas fa-user-check',
+        self::VIEWEDPROFILE => 'fas fa-eye',
+        self::MENTION       => 'fas fa-at',
+        self::NEWUSER       => 'fas fa-user',
+      };
+    }
+
     public static function postRelated(): array
     {
         return [
             self::LIKE,
             self::POSTCREATED,
-            self::POSTAPPROVED,
             self::COMMENTS,
             self::MENTION,
-            self::REPORT,
         ];
     }
 
-     public static function userRelated(): array
+    public static function userRelated(): array
     {
         return [
             self::FOLLOW,
             self::FOLLOWACCEPT,
             self::VIEWEDPROFILE,
-            self::NEWUSER,
+        ];
+    }
+
+    public static function system(): array
+    {
+        return [
+            self::POSTAPPROVED,
+            self::REPORT,
         ];
     }
 }

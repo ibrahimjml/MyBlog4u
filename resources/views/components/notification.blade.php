@@ -1,63 +1,60 @@
-@php
-  $type = $notification->data['type'];
-  $message = $notification->data['message'] ?? '';
-  $url = route('notifications.read', $notification->id);
-  $username = null;
-  foreach ($notification->data as $key => $value) {
-      if (!$username && str_contains($key, 'username')) {
-          $username = $value;
-          break;
-      }
-  }
-  $user = $users[$username] ?? null;
-  $avatar = $user?->avatar_url ?? asset('storage/avatars/default.jpg');
-@endphp
-
-<li class="notification-item flex items-start gap-2 rounded-lg p-2 transition-colors hover:bg-secondary sm:gap-3"
-  data-type="{{ $type }}">
-  {{-- icon badge --}}
-  <span class="mt-2">
-    @if($notification->read_at === null)
-      <i class="fas fa-circle text-[8px] text-primary"></i>
+<li class="notification-item flex items-start gap-3 rounded-xl border border-transparent p-3 transition-colors hover:border-border hover:bg-secondary/40"
+  data-type="{{ $notification['type'] }}" data-notification-id="{{ $notification['id'] }}">
+  {{-- unread badge --}}
+  <span class="mt-1.5 shrink-0" aria-label="{{ $notification['is_unread'] ? 'Unread' : 'Read' }}">
+    @if($notification['is_unread'])
+      <i class="fas fa-circle text-[7px] text-primary"></i>
     @else
-      <i class="fas fa-circle text-[8px] text-border"></i>
+      <i class="fas fa-circle text-[7px] text-border"></i>
     @endif
   </span>
 
-  @if($user)
-    <a href="{{ route('profile.home', $username) }}" class="shrink-0">
-      <img src="{{ $avatar }}?v={{ $user?->updated_at->timestamp ?? time() }}"
-        class="h-8 w-8 rounded-full object-cover" alt="">
+  @if($notification['has_user'])
+    <a href="{{ $notification['profile_url'] }}" class="shrink-0">
+      <img src="{{ $notification['avatar'] }}?v={{ $notification['avatar_version'] }}"
+        class="h-9 w-9 rounded-full border border-border object-cover" alt="">
     </a>
+  @else
+    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-secondary text-muted-foreground">
+      <i class="{{ $notification['type_icon'] }} text-[11px]" aria-hidden="true"></i>
+    </span>
   @endif
 
   <div class="min-w-0 flex-1 text-left">
-    <a href="{{ $url }}"
-      class="block break-words text-xs font-medium leading-5 text-foreground transition-colors hover:text-primary">
-      {!! $message !!}
+    <a href="{{ $notification['url'] }}" @class([
+      'block break-words text-xs leading-5 transition-colors hover:text-primary',
+      'font-semibold text-foreground' => $notification['is_unread'],
+      'font-medium text-muted-foreground' => ! $notification['is_unread'],
+    ])>
+      {!! $notification['message'] !!}
     </a>
-    <div class="mt-1 flex flex-wrap items-center gap-2">
-      <small class="text-[11px] text-muted-foreground">{{ $notification->created_at->diffForHumans() }}</small>
 
-      <form action="{{ route('notifications.delete', $notification->id) }}" method="POST">
-        @csrf
-        @method('DELETE')
-        <button type="submit" title="delete notification"
-          class="flex h-5 w-5 items-center justify-center rounded-full bg-destructive text-[10px] text-destructive-foreground transition-opacity hover:opacity-80">
-          x
-        </button>
-      </form>
+    <div class="mt-1.5 flex flex-wrap items-center gap-2">
+      <span class="inline-flex items-center gap-1 text-[10px] text-muted-foreground">
+        <i class="{{ $notification['type_icon'] }} text-primary" aria-hidden="true"></i>
+        {{ $notification['type_label'] }}
+      </span>
+      <span class="text-[10px] text-muted-foreground">&middot;</span>
+      <small class="text-[10px] text-muted-foreground">{{ $notification['created_at_human'] }}</small>
 
-      {{-- accept follow status if notification type = follow --}}
-      @if(!auth()->user()->is_admin && $notification->data['type'] === \App\Enums\NotificationType::FOLLOW->value && $notification->data['status'] === 'private')
-        <form action="{{ route('follow.accept', $notification->data['follower_id']) }}" method="POST">
+      @if($notification['can_accept_follow'])
+        <form action="{{ route('follow.accept', $notification['follower_id']) }}" method="POST" class="ml-auto">
           @csrf
           <button type="submit"
-            class="rounded-full bg-primary px-2.5 py-1 text-[10px] text-primary-foreground transition-opacity hover:opacity-80">
+            class="rounded-full bg-primary px-2.5 py-1 text-[10px] font-semibold text-primary-foreground transition-opacity hover:opacity-80">
             Accept
           </button>
         </form>
       @endif
+
+      <form action="{{ $notification['delete_url'] }}" method="POST" @class(['ml-auto' => ! $notification['can_accept_follow']])>
+        @csrf
+        @method('DELETE')
+        <button type="submit" title="Delete notification"
+          class="flex h-5 w-5 items-center justify-center rounded-full bg-destructive text-[10px] text-destructive-foreground transition-opacity hover:opacity-80">
+          <i class="fas fa-times text-[9px]" aria-hidden="true"></i>
+        </button>
+      </form>
     </div>
   </div>
 </li>
