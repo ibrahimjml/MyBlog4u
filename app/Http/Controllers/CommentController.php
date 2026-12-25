@@ -14,7 +14,7 @@ use App\Models\Comment;
 use App\Models\Post;
 use App\Models\User;
 use App\Repositories\Interfaces\PostInterface;
-use Illuminate\Database\Eloquent\Builder;
+use App\Repositories\Interfaces\UserInterface;
 use Illuminate\Http\Request;
 
 class CommentController extends Controller
@@ -24,6 +24,7 @@ class CommentController extends Controller
         protected CreateReplyAction $createReplyAction,
         protected UpdateCommentAction $updateCommentAction,
         protected DeleteCommentAction $deleteCommentAction,
+        protected UserInterface $userRepo,
     ) {
         $this->middleware(['auth', 'verified', CheckIfBlocked::class]);
     }
@@ -49,20 +50,14 @@ class CommentController extends Controller
         $q = trim($request->get('q'));
 
         if ($q === '') {
-            return response()->json([]);
+            return response()->noContent();
         }
 
-        return User::where('id', '!=', auth()->id())
-            ->where(function (Builder $query) use ($q) {
-                $query->whereAny(['name', 'username'], 'like', "%{$q}%");
-            })
-            ->take(8)
-            ->get()
-            ->map(fn ($user) => [
+        return $this->userRepo
+            ->getFollowingsForMention($request->user(), $q)
+            ->map(fn (User $user) => [
                 'id' => $user->id,
-                'name' => $user->name,
-                'username' => $user->username,
-                'avatar' => $user->avatar_url,
+                ...user_card_resource($user),
             ])
             ->values();
     }

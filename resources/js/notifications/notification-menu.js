@@ -6,29 +6,6 @@ const onReady = (callback) => {
     }
 };
 
-const applyMenuFilter = (button) => {
-    const menu = button.closest('.notification-menu');
-    if (!menu) return;
-
-    const filter = button.dataset.type;
-
-    menu.querySelectorAll('.filter-btn').forEach((filterButton) => {
-        const isActive = filterButton === button;
-            filterButton.classList.toggle('border-primary', isActive);
-            filterButton.classList.toggle('bg-primary', isActive);
-            filterButton.classList.toggle('text-primary-foreground', isActive);
-            filterButton.classList.toggle('border-border', !isActive);
-            filterButton.classList.toggle('bg-card', !isActive);
-            filterButton.classList.toggle('text-muted-foreground', !isActive);
-            filterButton.setAttribute('aria-pressed', isActive ? 'true' : 'false');
-
-    });
-
-    menu.querySelectorAll('.notification-item').forEach((item) => {
-        item.style.display = filter === 'all' || item.dataset.type === filter ? 'flex' : 'none';
-    });
-};
-
 document.addEventListener('click', (event) => {
     if (!(event.target instanceof Element)) return;
 

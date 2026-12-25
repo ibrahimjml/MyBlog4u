@@ -250,12 +250,12 @@ Route::controller(SearchController::class)
 Route::controller(CommentController::class)
     ->group(function () {
 Route::get('/posts/{post}/comments', 'loadMore')->name('posts.comments.load');
-Route::post('/comment/{post}', 'createComment');
+Route::post('/comment/{post}', 'createComment')->name('comment.create');
 Route::post('/reply/{comment}', 'reply')->name('comment.reply');
 Route::put('/comment/edit/{comment}', 'editComment')->name('edit.comment');
 Route::delete('/comment/{comment}', 'deleteComment')->name('delete.comment');
 /*======================== User Mentions ========================*/
-Route::get('/users/search', 'search_mentioned');
+Route::get('/users/search', 'search_mentioned')->name('comment.users.search');
 });
 /*======================== Reports ========================*/
 Route::prefix('/reports')->group(function () {

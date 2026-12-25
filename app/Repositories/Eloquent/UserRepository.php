@@ -11,7 +11,6 @@ use App\Repositories\Interfaces\UserInterface;
 use Illuminate\Support\Collection;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Pagination\LengthAwarePaginator as Paginator;
-use Illuminate\Support\Fluent;
 
 class UserRepository implements UserInterface
 {
@@ -87,5 +86,14 @@ class UserRepository implements UserInterface
             ->latest('followers.created_at')
             ->paginate($dto->perPage, ['*'], 'page', $dto->page)
             ->appends($dto->query());
+    }
+
+    public function getFollowingsForMention(User $user, string $query, int $limit = 8): Collection
+    {
+        return $user->followings()
+            ->search($query)
+            ->withCardCounts()
+            ->take($limit)
+            ->get();
     }
 }

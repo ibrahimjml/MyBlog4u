@@ -8,7 +8,6 @@
 @if(Route::is('single.post'))
 <script src="{{asset('js/fetchlike.js')}}"></script>
 <script src="{{asset('js/randomhearts.js')}}" ></script>
-<script src="{{asset('js/comments.js')}}"></script>
 @endif
 @endauth
 

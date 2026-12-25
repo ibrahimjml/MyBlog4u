@@ -9,7 +9,6 @@ use App\DTOs\User\UserActivityDTO;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use App\Models\User;
-use Illuminate\Support\Fluent;
 
 interface UserInterface
 {
@@ -48,4 +47,14 @@ interface UserInterface
     * @return \Illuminate\Contracts\Pagination\LengthAwarePaginator
     */
    public function getPaginatedConnections(User $user, FollowingListDTO $dto): LengthAwarePaginator;
+
+   /**
+    * Search the user followings for comment mentions.
+    *
+    * @param  \App\Models\User  $user
+    * @param  string  $query
+    * @param  int  $limit
+    * @return \Illuminate\Support\Collection<int, \App\Models\User>
+    */
+   public function getFollowingsForMention(User $user, string $query, int $limit = 8): Collection;
 }

@@ -110,7 +110,7 @@
         <td colspan="2" class=" bg-white text-white p-2">
         <div class="flex justify-center gap-2">
         @can('activate',$user)
-        @if(!$user->is_admin && !$user->activation->completed) <!-- Activation users -->
+        @if(is_null($user->activation?->completed_at)) <!-- Activation users -->
         <div>
         <form action="{{ route('admin.users.activate',$user) }}" method="POST">
         @csrf

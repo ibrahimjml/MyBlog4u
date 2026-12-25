@@ -34,23 +34,6 @@
     </div>
   </div>
 
-  <!-- filters -->
-  <div class="shrink-0 border-b border-border p-3">
-    <div id="notification-filters" class="flex flex-wrap gap-1.5">
-      @foreach($filters as $filter)
-        <button type="button"
-          @class([
-            'filter-btn rounded-full border px-3 py-1.5 text-[11px] font-medium transition-colors',
-            'border-primary bg-primary text-primary-foreground' => $filter['value'] === 'all',
-            'border-border bg-card text-muted-foreground hover:border-primary hover:text-primary' => $filter['value'] !== 'all',
-          ])
-          data-type="{{ $filter['value'] }}">
-          {{ $filter['label'] }}
-        </button>
-      @endforeach
-    </div>
-  </div>
-
   <!-- scrollable body -->
   <div class="min-h-0 flex-1 overflow-y-auto p-2">
     <ul data-notification-list class="space-y-1">

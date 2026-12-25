@@ -1,6 +1,9 @@
 <x-layout>
   @push('vite')
     @vite(['resources/js/prism.js', 'resources/js/medium-zoom.js', 'resources/js/profile-card.js'])
+    @if($post->allow_comments)
+      @vite('resources/js/comments/comment.js')
+    @endif
   @endpush
 
   <x-status-banner :post="$post"/> <!-- status banner 'pending|draft'-->

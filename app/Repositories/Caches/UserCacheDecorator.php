@@ -10,7 +10,6 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use App\Models\User;
-use Illuminate\Support\Fluent;
 
 class UserCacheDecorator implements UserInterface
 {
@@ -55,5 +54,18 @@ class UserCacheDecorator implements UserInterface
 
         return Cache::tags(['user_connections', "user_connections:{$user->id}"])
             ->remember($key, now()->addMinutes(5), fn () => $this->repo->getPaginatedConnections($user, $dto));
+    }
+
+    public function getFollowingsForMention(User $user, string $query, int $limit = 8): Collection
+    {
+        $key = sprintf(
+            'users:mention:%d:%s:%d',
+            $user->id,
+            md5(strtolower(trim($query))),
+            $limit
+        );
+
+        return Cache::tags(['users_results', "user_connections:{$user->id}"])
+            ->remember($key, now()->endOfDay(), fn () => $this->repo->getFollowingsForMention($user, $query, $limit));
     }
 }

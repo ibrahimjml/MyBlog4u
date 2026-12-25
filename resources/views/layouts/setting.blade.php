@@ -52,25 +52,6 @@
   </main>
 
   <script>
-    document.querySelectorAll('[data-notification-trigger]').forEach((trigger) => {
-      const notifications = trigger.nextElementSibling;
-
-      if (!notifications || !notifications.classList.contains('notification-menu')) {
-        return;
-      }
-
-      trigger.addEventListener('click', (event) => {
-        event.stopPropagation();
-        notifications.classList.toggle('is-open');
-      });
-
-      document.addEventListener('click', (event) => {
-        if (!trigger.contains(event.target) && !notifications.contains(event.target)) {
-          notifications.classList.remove('is-open');
-        }
-      });
-    });
-
     document.addEventListener('DOMContentLoaded', () => {
       const toggleBtn = document.getElementById('toggleSidebar');
       const header = document.getElementById('header');

@@ -28,122 +28,25 @@
         @include('comments.comments', ['comments' => $comments])
       </div>
 
-      <x-load-more button-id="load-more-comments" container="comments-container"
-        :route="route('posts.comments.load', $post)" page-name="comments_page"
-        :current-page="$comments->currentPage()" :has-more="$comments->hasMorePages()"
-        button-text="Load More Comments" />
+      <x-load-more 
+          button-id="load-more-comments" 
+          container="comments-container"
+          :route="route('posts.comments.load', $post)" 
+          page-name="comments_page"
+          :current-page="$comments->currentPage()" 
+          :has-more="$comments->hasMorePages()"
+          button-text="Load More Comments" 
+        />
     </div>
   </div>
 </div>
 
-@push('scripts')
-  @if($post->allow_comments)
-    <script>
-      document.addEventListener('DOMContentLoaded', () => {
-        const openButton = document.getElementById('openModel');
-        const closeButton = document.getElementById('closeModel');
-        const commentModel = document.getElementById('commentModel');
-        const bgmodel = document.getElementById('bgmodel');
-        const overlay = document.getElementById('commentModelOverlay');
-
-        if (!commentModel || !bgmodel) return;
-
-        let highlightTimer = null;
-
-        const openDrawer = () => {
-          document.body.classList.add('no-scroll');
-
-          bgmodel.classList.remove('hidden');
-          requestAnimationFrame(() => {
-            bgmodel.classList.add('opacity-100');
-            bgmodel.classList.remove('opacity-0');
-
-            commentModel.classList.remove('translate-x-full');
-            commentModel.classList.add('translate-x-0');
-          });
-        };
-
-        const closeDrawer = () => {
-          document.body.classList.remove('no-scroll');
-
-          bgmodel.classList.remove('opacity-100');
-          bgmodel.classList.add('opacity-0');
-
-          commentModel.classList.remove('translate-x-0');
-          commentModel.classList.add('translate-x-full');
-
-          setTimeout(() => {
-            bgmodel.classList.add('hidden');
-          }, 300);
-        };
-
-        const revealComment = (hash) => {
-          if (!hash || !hash.startsWith('#comment-')) return;
-
-          const target = document.querySelector(hash);
-          if (!target) return;
-
-          let parent = target.parentElement;
-          while (parent) {
-            if ((parent.classList.contains('reply-content') || parent.classList.contains('nested-replies')) &&
-              parent.classList.contains('hidden')) {
-              parent.classList.remove('hidden');
-            }
-            parent = parent.parentElement;
-          }
-
-          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-
-          clearTimeout(highlightTimer);
-          target.classList.add('highlight');
-          highlightTimer = setTimeout(() => target.classList.remove('highlight'), 1000);
-        };
-
-        const openCommentModal = (hash = window.location.hash) => {
-          openDrawer();
-
-          if (hash) {
-            setTimeout(() => revealComment(hash), 1000);
-          }
-        };
-
-        if (openButton) {
-          openButton.addEventListener('click', () => openCommentModal(''));
-        }
-
-        if (closeButton) {
-          closeButton.addEventListener('click', closeDrawer);
-        }
-
-        if (overlay) {
-          overlay.addEventListener('click', closeDrawer);
-        }
-
-        document.addEventListener('keydown', event => {
-          if (event.key === 'Escape' && !bgmodel.classList.contains('hidden')) {
-            closeDrawer();
-          }
-        });
-
-        window.addEventListener('open-comment-modal', event => {
-          openCommentModal(event.detail?.hash ?? window.location.hash);
-        });
-
-        window.addEventListener('hashchange', () => {
-          const hash = window.location.hash;
-
-          if (hash.startsWith('#comment-')) {
-            openCommentModal(hash);
-          }
-        });
-
-        if (window.location.hash.startsWith('#comment-')) {
-          openCommentModal();
-        } else if (sessionStorage.getItem('showCommentModal') === 'true') {
-          sessionStorage.removeItem('showCommentModal');
-          openCommentModal();
-        }
-      });
-    </script>
-  @endif
-@endpush
+<script>
+  window.COMMENT_ROUTES = {
+    create: @json(route('comment.create', ['post' => '__POST__'])),
+    reply: @json(route('comment.reply', ['comment' => '__COMMENT__'])),
+    edit: @json(route('edit.comment', ['comment' => '__COMMENT__'])),
+    destroy: @json(route('delete.comment', ['comment' => '__COMMENT__'])),
+    searchUsers: @json(route('comment.users.search')),
+  };
+</script>

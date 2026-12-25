@@ -88,6 +88,13 @@ if(! function_exists('guest_not_allowed_filter_following')){
     }
 }
 
+if(! function_exists('user_card_resource')){
+  function user_card_resource(\App\Models\User $user): array
+  {
+    return \App\Http\Resources\UserCardResource::make($user)->resolve();
+  }
+}
+
 if(! function_exists('attach_author_cards')){
   function attach_author_cards(mixed $items): void
   {
@@ -99,7 +106,7 @@ if(! function_exists('attach_author_cards')){
       foreach ($items as $item) {
         if (! isset($item->author_card)) {
             $item->setAttribute('author_card', $item->user
-              ? \App\Http\Resources\UserCardResource::make($item->user)->resolve()
+              ? user_card_resource($item->user)
               : null);
          }
         if ($item->relationLoaded('replies') && $item->replies->isNotEmpty()) {
