@@ -42,7 +42,7 @@
             </a>
             @if(auth()->check() && auth()->id() !== $post->user_id)
               <x-follow-button :status="$authFollowings[$post->user_id] ?? null" :user-id="$post->user_id" type="label"
-                onclick="fetchfollow(this)"
+                onclick="follow(this)"
                 class="follow rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold transition-colors" />
             @endif
           </div>

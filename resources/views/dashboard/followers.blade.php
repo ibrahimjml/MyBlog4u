@@ -19,7 +19,7 @@
         <div class="flex items-center gap-3">
           <p class="truncate text-sm font-semibold text-foreground">{{ $person->name }}</p>
           <x-follow-button :status="$authFollowings[$person->id] ?? null" :user-id="$person->id" type="label"
-            onclick="fetchfollow(this)" class="follow rounded-lg px-3 py-1 text-[11px] font-bold" />
+            onclick="follow(this)" class="follow rounded-lg px-3 py-1 text-[11px] font-bold" />
         </div>
         <p class="truncate font-mono text-[11px] text-muted-foreground">{{ '@' . $person->username }}</p>
       </div>
@@ -51,5 +51,5 @@
 @endsection
 
 @push('scripts')
-  <script src="{{ asset('js/fetchfollow.js') }}"></script>
+  @vite('resources/js/follow.js')
 @endpush

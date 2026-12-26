@@ -19,7 +19,7 @@
 
           @if(auth()->user()->isNot($viewliked->user))
             <x-follow-button :status="$authFollowings[$viewliked->user->id] ?? null" :user-id="$viewliked->user->id"
-              type="icon" onclick="followss(this)"
+              type="icon" onclick="follow(this)"
               class="follow ml-auto flex h-6 w-6 items-center justify-center rounded-full text-xs" />
           @endif
         </div>
@@ -37,43 +37,6 @@
 
 @push('scripts')
   <script>
-    async function followss(eo) {
-      const userId = eo.dataset.id;
-      let options = {
-        method: "POST",
-        headers: {
-          "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]').getAttribute("content"),
-          "Accept": "application/json"
-        },
-      };
-
-      try {
-        const res = await fetch(`/user/${userId}/togglefollow`, options);
-        const data = await res.json();
-
-        document.querySelectorAll(`button.follow[data-id="${userId}"]`).forEach(btn => {
-          const icon = btn.querySelector('i');
-          if (!icon) return;
-
-          btn.classList.remove('bg-primary', 'bg-accent', 'bg-muted');
-          icon.classList.remove('fa-check', 'fa-hourglass-half', 'fa-plus');
-
-          if (data.status === 1) {
-            btn.classList.add('bg-primary');
-            icon.classList.add('fa-check');
-          } else if (data.status === 0) {
-            btn.classList.add('bg-accent');
-            icon.classList.add('fa-hourglass-half');
-          } else {
-            btn.classList.add('bg-muted');
-            icon.classList.add('fa-plus');
-          }
-        });
-      } catch (error) {
-        console.error(error);
-      }
-    }
-
     const openmodel = document.getElementsByClassName('open-view-model')[0];
     const viewmodel = document.getElementById('view-liked');
     const closemodel = document.getElementById('close-modal');

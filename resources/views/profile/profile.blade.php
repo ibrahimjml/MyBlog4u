@@ -1,5 +1,8 @@
 <x-layout>
-
+  @push('vite')
+     @vite('resources/js/follow.js')
+  @endpush
+  
     <x-profile.header
         :user="$user"
         :section="$section"
@@ -45,53 +48,6 @@
 
     @push('scripts')
         <script>
-            async function follow(button) {
-                const userId = button.dataset.id;
-
-                try {
-                    const response = await fetch(`/user/${userId}/togglefollow`, {
-                        method: 'POST',
-                        headers: {
-                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
-                            'Accept': 'application/json',
-                        },
-                    });
-
-                    const data = await response.json();
-
-                    button.textContent = data.status === 1
-                        ? 'Following'
-                        : (data.status === 0 ? 'Requested' : 'Follow');
-
-                    const followersCount = document.querySelector('#followers-count');
-                    if (followersCount) {
-                        let count = parseInt(followersCount.textContent.replace(/,/g, ''), 10) || 0;
-
-                        if (data.status === 1) {
-                            count += 1;
-                        } else if (data.status === null) {
-                            count = Math.max(0, count - 1);
-                        }
-
-                        followersCount.textContent = count.toLocaleString();
-                    }
-
-                    button.classList.remove(
-                        'bg-gray-200', 'bg-gray-600', 'bg-yellow-500', 'text-black', 'text-white'
-                    );
-
-                    if (data.status === 1) {
-                        button.classList.add('bg-gray-200', 'text-black');
-                    } else if (data.status === 0) {
-                        button.classList.add('bg-yellow-500', 'text-white');
-                    } else {
-                        button.classList.add('bg-gray-600', 'text-white');
-                    }
-                } catch (error) {
-                    console.error(error);
-                }
-            }
-
             document.addEventListener('DOMContentLoaded', () => {
                 const openButton = document.getElementById('open-viewed');
                 const modal = document.getElementById('view-profile');

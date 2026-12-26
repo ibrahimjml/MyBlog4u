@@ -1,5 +1,9 @@
 @extends('layouts.guest')
 
+@push('vite')
+  @vite('resources/js/auth/register.js')
+@endpush
+
 @section('content')
   @php
     $labelClass = 'mb-2 block font-mono text-[11px] uppercase tracking-widest text-muted-foreground';
@@ -132,134 +136,4 @@
     </p>
   </main>
 
-  @push('scripts')
-    <script>
-      document.addEventListener('DOMContentLoaded', () => {
-        const registerForm = document.getElementById('registerForm');
-        if (!registerForm) {
-          return;
-        }
-
-        const submitButton = registerForm.querySelector('button[type="submit"]');
-        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
-        const phoneInputField = document.querySelector('#phone');
-        const phoneInput = phoneInputField && typeof window.intlTelInput === 'function'
-          ? (window.intlTelInputGlobals?.getInstance?.(phoneInputField) || window.intlTelInput(phoneInputField, {
-            utilsScript: 'https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/js/utils.js',
-          }))
-          : null;
-
-        if (phoneInput) {
-          fetch('https://get.geojs.io/v1/ip/geo.json')
-            .then((response) => response.json())
-            .then((data) => {
-              const country = data.country_code;
-              phoneInput.setCountry(country);
-            })
-            .catch((error) => console.error('Error fetching location:', error));
-        }
-
-        function clearRegisterErrors() {
-          registerForm.querySelectorAll('[data-error-for]').forEach((element) => {
-            element.textContent = '';
-            element.classList.add('hidden');
-          });
-
-          registerForm.querySelectorAll('input, textarea, select').forEach((input) => {
-            input.classList.remove('border-destructive');
-            input.classList.add('border-border');
-          });
-        }
-
-        function showRegisterErrors(errors) {
-          Object.entries(errors).forEach(([field, messages]) => {
-            const errorElement = registerForm.querySelector(`[data-error-for="${field}"]`);
-            const input = registerForm.querySelector(`[name="${field}"]`);
-
-            if (input) {
-              input.classList.remove('border-border');
-              input.classList.add('border-destructive');
-            }
-
-            if (errorElement) {
-              const message = Array.isArray(messages) ? messages[0] : messages;
-              errorElement.textContent = message;
-              errorElement.classList.remove('hidden');
-            }
-          });
-        }
-
-        registerForm.addEventListener('submit', async (event) => {
-          event.preventDefault();
-          clearRegisterErrors();
-
-          submitButton.disabled = true;
-          const originalLabel = submitButton.textContent;
-          submitButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
-
-          try {
-            if (phoneInput && phoneInputField) {
-              const countryCodeInput = registerForm.querySelector('input[name="country_code"]') ?? document.createElement('input');
-              countryCodeInput.type = 'hidden';
-              countryCodeInput.name = 'country_code';
-              countryCodeInput.value = phoneInput.getSelectedCountryData()?.dialCode || '';
-              if (!countryCodeInput.parentElement) {
-                registerForm.appendChild(countryCodeInput);
-              }
-              phoneInputField.value = phoneInput.getNumber();
-            }
-
-            const response = await fetch(registerForm.action, {
-              method: 'POST',
-              headers: {
-                'Accept': 'application/json',
-                'X-CSRF-TOKEN': csrfToken,
-                'X-Requested-With': 'XMLHttpRequest',
-              },
-              body: new FormData(registerForm),
-            });
-
-            const data = await response.json();
-
-            if (!response.ok) {
-              if (response.status === 422 && data.errors) {
-                showRegisterErrors(data.errors);
-                return;
-              }
-
-              const message = data.message || Object.values(data.errors || {})?.flat()?.[0] || 'Registration failed.';
-              if (window.toastr) {
-                toastr.error(message);
-              } else {
-                alert(message);
-              }
-              return;
-            }
-
-            if (window.toastr) {
-              toastr.success(data.message || 'Registered successfully.');
-            }
-
-            registerForm.reset();
-            clearRegisterErrors();
-
-            if (data.redirect) {
-              window.location.assign(data.redirect);
-            } else {
-              window.location.assign('/login');
-            }
-          } catch (error) {
-            if (window.toastr) {
-              toastr.error(error.message || 'Registration failed.');
-            } else {
-              alert(error.message || 'Registration failed.');
-            }
-          } finally {
-            submitButton.disabled = false;
-            submitButton.textContent = originalLabel;
-          }
-        });
-      });
-    </script>
-  @endpush
 @endsection

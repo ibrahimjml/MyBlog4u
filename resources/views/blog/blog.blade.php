@@ -1,4 +1,7 @@
 <x-layout>
+  @push('vite')
+     @vite('resources/js/follow.js')
+  @endpush
 
   <div class="mx-auto w-full max-w-6xl px-6 py-4">
 

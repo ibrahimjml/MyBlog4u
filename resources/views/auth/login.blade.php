@@ -1,5 +1,9 @@
 @extends('layouts.guest')
 
+@push('vite')
+  @vite('resources/js/auth/login.js')
+@endpush
+
 @section('content')
   @php
     $labelClass = 'mb-2 block font-mono text-[11px] uppercase tracking-widest text-muted-foreground';
@@ -93,69 +97,4 @@
     @endif
   </main>
 
-  @push('scripts')
-    <script>
-      document.addEventListener('DOMContentLoaded', () => {
-        const loginForm = document.getElementById('recaptcha');
-        if (!loginForm) {
-          return;
-        }
-
-        const submitButton = loginForm.querySelector('button[type="submit"]');
-        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
-
-        loginForm.addEventListener('submit', async (event) => {
-          event.preventDefault();
-
-          const login = loginForm.querySelector('#login')?.value.trim();
-          const password = loginForm.querySelector('#password')?.value;
-          const remember = loginForm.querySelector('#remember')?.checked ?? false;
-
-          if (!login || !password) {
-            return;
-          }
-
-          submitButton.disabled = true;
-          const originalLabel = submitButton.textContent;
-          submitButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
-
-          try {
-            const response = await fetch(loginForm.action, {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                'Accept': 'application/json',
-                'X-CSRF-TOKEN': csrfToken,
-                'X-Requested-With': 'XMLHttpRequest',
-              },
-              body: JSON.stringify({ login, password, remember }),
-            });
-
-            const data = await response.json();
-
-            if (!response.ok) {
-              const message = data.message || Object.values(data.errors || {})?.flat()?.[0] || 'Login failed.';
-              toastr.error(message);
-              return;
-            }
-
-            if (data.redirect) {
-              window.location.assign(data.redirect);
-              if (!data.require_2fa) {
-                toastr.success(data.message);
-              }
-              return;
-            }
-
-            window.location.reload();
-          } catch (error) {
-            console.error(error);
-          } finally {
-            submitButton.disabled = false;
-            submitButton.textContent = originalLabel;
-          }
-        });
-      });
-    </script>
-  @endpush
 @endsection

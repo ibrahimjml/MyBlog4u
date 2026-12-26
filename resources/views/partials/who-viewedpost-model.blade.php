@@ -42,32 +42,6 @@
 
 @push('scripts')
   <script>
-    async function follow(eo) {
-      const icon = eo.querySelector('i');
-      const userId = eo.dataset.id;
-
-      let options = {
-        method: "POST",
-        headers: {
-          "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]').getAttribute("content"),
-          "Accept": "application/json"
-        },
-      };
-
-      try {
-        const res = await fetch(`/user/${userId}/togglefollow`, options);
-        const data = await res.json();
-
-        icon.classList.toggle('fa-check', data.attached);
-        icon.classList.toggle('fa-plus', !data.attached);
-
-        eo.classList.toggle('bg-primary', data.attached);
-        eo.classList.toggle('bg-foreground', !data.attached);
-      } catch (error) {
-        console.error(error);
-      }
-    }
-
     @if(auth()->user()->is($post->user))
       const openviewsmodel = document.getElementById('openviewsmodel');
       const viewsmodel = document.getElementById('viewsmodel');

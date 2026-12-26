@@ -1,6 +1,12 @@
 <x-layout>
   @push('vite')
-    @vite(['resources/js/prism.js', 'resources/js/medium-zoom.js', 'resources/js/profile-card.js'])
+    @vite([
+           'resources/js/prism.js',
+           'resources/js/medium-zoom.js', 
+           'resources/js/profile-card.js',
+           'resources/js/follow.js',
+           'resources/js/like.js'
+     ])
     @if($post->allow_comments)
       @vite('resources/js/comments/comment.js')
     @endif
@@ -215,8 +221,6 @@
     </div>
   </div>
 
-  <div id="containerheart"></div>
-
   @auth
     @include('partials.comments-model')
   @endauth
@@ -286,39 +290,6 @@
   @endpush
 
   @push('scripts')
-    <script>
-      async function follows(eo) {
-        const userId = eo.dataset.id;
-        let options = {
-          method: "POST",
-          headers: {
-            "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]').getAttribute("content"),
-            "Accept": "application/json"
-          },
-        };
-
-        try {
-          const res = await fetch(`/user/${userId}/togglefollow`, options);
-          const data = await res.json();
-
-          eo.classList.remove('text-primary', 'text-muted-foreground', 'text-destructive');
-
-          if (data.status === 1) {
-            eo.textContent = 'Unfollow';
-            eo.classList.add('text-destructive');
-          } else if (data.status === 0) {
-            eo.textContent = 'Requested';
-            eo.classList.add('text-muted-foreground');
-          } else {
-            eo.textContent = 'Follow';
-            eo.classList.add('text-primary');
-          }
-        } catch (error) {
-          console.error(error);
-        }
-      }
-    </script>
-
     <script>
       const stickyBar = document.getElementById('stickyBar');
       const trigger = document.getElementById('sticky-trigger');

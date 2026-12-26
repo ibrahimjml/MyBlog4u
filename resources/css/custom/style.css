@@ -72,30 +72,6 @@ html,body{
 
 
 
-.heart {
- font-size: 30px;
-
- animation-name: fall;
- animation-duration: 1s;
- animation-iteration-count: 1;
- animation-timing-function: linear;
- animation-fill-mode: forwards;
-
- position: fixed;
- top: 0;
- left: 300px;
-}
-
-@keyframes fall {
- 0% {
-   transform: translateY(-5vh);
- }
-
- 100% {
-   transform: translateY(110vh);
- }
-}
-
 .popup{
   position: fixed;
   top: 13px;

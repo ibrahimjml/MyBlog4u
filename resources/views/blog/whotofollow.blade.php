@@ -39,48 +39,4 @@
   @endauth
 </section>
 
-@push('scripts')
-  <script>
-    async function follow(eo) {
-      const userId = eo.dataset.id;
 
-      let options = {
-        method: "POST",
-        headers: {
-          "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]').getAttribute("content"),
-          "Accept": "application/json"
-        },
-      };
-
-      try {
-        const res = await fetch(`/user/${userId}/togglefollow`, options);
-        const data = await res.json();
-        document.querySelectorAll(`button.follows[data-id="${userId}"]`).forEach(btn => {
-          const icon = btn.querySelector('i');
-          if (!icon) return;
-          btn.classList.remove('bg-green-500', 'bg-yellow-500', 'bg-gray-500');
-          icon.classList.remove('fa-check', 'fa-hourglass-half', 'fa-plus');
-
-
-          if (data.status === 1) {
-            btn.classList.add('bg-green-500');
-            icon.classList.add('fa-check');
-          }
-          else if (data.status === 0) {
-            btn.classList.add('bg-yellow-500');
-            icon.classList.add('fa-hourglass-half');
-          }
-          else {
-            btn.classList.add('bg-gray-500');
-            icon.classList.add('fa-plus');
-          }
-
-        });
-
-
-      } catch (error) {
-        console.error(error);
-      }
-    }
-  </script>
-@endpush

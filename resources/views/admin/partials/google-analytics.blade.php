@@ -13,7 +13,8 @@
       </span>
     </div>
     {{-- map --}}
-    <div id="visitors-map" class="h-[480px]"></div>
+    <div id="visitors-map" class="h-[480px]"
+      data-countries="{{ json_encode($visitors_by_country ?? []) }}"></div>
 
     <div class="mt-6 border-t border-gray-100 pt-4">
 

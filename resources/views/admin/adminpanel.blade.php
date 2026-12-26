@@ -1,4 +1,5 @@
 @extends('admin.partials.layout')
+
 @section('content')
   <div class="relative md:ml-64 bg-blueGray-50">
     <nav
@@ -46,8 +47,16 @@
         </form>
       </div>
   <div class="flex flex-col md:flex-row gap-4 ">
-    <div id="container1" class="rounded-lg w-full md:w-1/2 border border-gray-200"></div>
-    <div id="container2" class="rounded-lg w-full md:w-1/2 border border-gray-200"></div>
+    <div id="container1"
+      class="rounded-lg w-full md:w-1/2 border border-gray-200"
+      data-categories="{{ json_encode(array_keys($data['registeredusers'])) }}"
+      data-values="{{ json_encode(array_values($data['registeredusers'])) }}"
+      data-year="{{ request('year', now()->year) }}"></div>
+    <div id="container2"
+      class="rounded-lg w-full md:w-1/2 border border-gray-200"
+      data-categories="{{ json_encode(array_keys($data['numberofposts'])) }}"
+      data-values="{{ json_encode(array_values($data['numberofposts'])) }}"
+      data-year="{{ request('year', now()->year) }}"></div>
   </div>
 
 </div>
@@ -58,208 +67,3 @@
 @endif
 
 @endsection
-
-  @push('scripts')
-  <script>
-    Highcharts.setOptions({
-  chart: {
-    backgroundColor: '#ffffff',
-  },
-  title: {
-    style: {
-      color: '#111827'
-    }
-  },
-  subtitle: {
-    style: {
-      color: '#6b7280'
-    }
-  },
-  xAxis: {
-    labels: {
-      style: {
-        color: '#374151'
-      }
-    },
-    lineColor: '#e5e7eb',
-    tickColor: '#e5e7eb'
-  },
-  yAxis: {
-    labels: {
-      style: {
-        color: '#374151'
-      }
-    },
-    gridLineColor: '#f3f4f6'
-  },
-  legend: {
-    itemStyle: {
-      color: '#111827'
-    }
-  }
-});
-  </script>
-    <script>
-      var datakeys = @json(array_keys($data['registeredusers']));
-      var datavalues = @json(array_values($data['registeredusers']));
-      var selectedYear = @json(request('year', now()->year));
-
-      Highcharts.chart('container1', {
-        chart: {
-          type: 'column'
-        },
-        title: {
-          text: 'Number of Registered Users ' + selectedYear
-        },
-
-        xAxis: {
-          categories: datakeys,
-          crosshair: true,
-          accessibility: {
-            description: 'Months'
-          }
-        },
-        yAxis: {
-          min: 0,
-          title: {
-            text: 'Users'
-          }
-        },
-        tooltip: {
-          valueSuffix: ' Users'
-        },
-        plotOptions: {
-          column: {
-            pointPadding: 0,
-            borderWidth: 0,
-            pointWidth: 50
-          }
-        },
-        series: [
-          {
-            name: 'Users',
-            data: datavalues,
-            color: '#9e9e9e'
-          }
-
-        ]
-      });
-    </script>
-
-    <script>
-      var datakeys = @json(array_keys($data['numberofposts']));
-      var datavalues = @json(array_values($data['numberofposts']));
-      var selectedYear = @json(request('year', now()->year));
-
-      Highcharts.chart('container2', {
-        chart: {
-          type: 'column'
-        },
-        title: {
-          text: 'Number of Posts ' + selectedYear
-        },
-
-        xAxis: {
-          categories: datakeys,
-          crosshair: true,
-          accessibility: {
-            description: 'Months'
-          }
-        },
-        yAxis: {
-          min: 0,
-          title: {
-            text: 'Posts'
-          }
-        },
-        tooltip: {
-          valueSuffix: ' Posts'
-        },
-        plotOptions: {
-          column: {
-            pointPadding: 0,
-            borderWidth: 0,
-            pointWidth: 50
-          }
-        },
-        series: [
-          {
-            name: 'Posts',
-            data: datavalues,
-            color: '#fcba03'
-          }
-
-        ]
-      });
-    </script>
-
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-    const rawData = @json($visitors_by_country);
-
-    const mapData = rawData.map(item => ({
-        'hc-key': item.code,
-        value:    item.visitors,
-        name:     item.name,
-    }));
-
-    Highcharts.mapChart('visitors-map', {
-        chart: {
-            map: 'custom/world',  // ← reference the loaded map object directly
-            backgroundColor: 'transparent',
-        },
-
-        title: { text: null },
-        credits: { enabled: false },
-
-        mapNavigation: {
-            enabled: true,
-            buttonOptions: { verticalAlign: 'bottom' },
-        },
-
-        colorAxis: {
-            min: 0,
-            stops: [
-                [0,   '#EFF6FF'],
-                [0.5, '#3B82F6'],
-                [1,   '#1D4ED8'],
-            ],
-        },
-
-        legend: {
-            layout: 'vertical',
-            align: 'left',
-            verticalAlign: 'middle',
-        },
-
-        tooltip: {
-            useHTML: true,
-            formatter: function () {
-                if (!this.point.value) {
-                    return `<div style="font-size:13px;"><b>${this.point.name}</b><br><span style="color:#6b7280;">No data</span></div>`;
-                }
-                return `
-                    <div style="font-size:13px;">
-                        <b>${this.point.name}</b><br>
-                        <span style="color:#6b7280;">Visitors:</span>
-                        <b>${Highcharts.numberFormat(this.point.value, 0)}</b>
-                    </div>`;
-            },
-        },
-
-        series: [{
-            data:        mapData,
-            joinBy:      'hc-key',
-            name:        'Visitors',
-            nullColor:   '#F3F4F6',
-            borderColor: '#E5E7EB',
-            borderWidth: 0.5,
-            states: {
-                hover: { color: '#F59E0B' },
-            },
-            dataLabels: { enabled: false },
-        }],
-    });
-});
-</script>
-  @endpush
