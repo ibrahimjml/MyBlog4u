@@ -21,7 +21,7 @@ class AuthSecurityController extends Controller
 
     return view('admin.settings.auth-security-rules', [
       'settings' => $settings,
-      'twoFactorEnabled' => (bool) Setting::get('two_factor_enabled', true),
+      'twoFactorEnabled' => (bool) Setting::get('two_factor_enabled', false),
     ]);
   }
 

@@ -23,7 +23,6 @@ class UserFactory extends Factory
             'remember_token' => Str::random(10),
             'avatar'=> 'default.jpg',
             'cover_photo'=> 'sunset.jpg',
-            'age'=> fake()->numberBetween(20, 65),
         ];
     }
 

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Actions\SyncAllPermissionsAction;
 use App\Http\Controllers\Controller;
 use App\Models\Permission;
 use Illuminate\Http\Request;
@@ -14,7 +15,7 @@ class PermissionsController extends Controller
 {
     $this->middleware('permission:permission.view')->only('index');
     $this->middleware('permission:permission.create')->only('store');
-    $this->middleware('permission:permission.update')->only('update');
+    $this->middleware('permission:permission.update')->only(['update', 'sync']);
     $this->middleware('permission:permission.delete')->only('destroy');
 }
     public function index()
@@ -59,6 +60,18 @@ class PermissionsController extends Controller
       'edited'=>true,
       'message' => "Permission {$permission->name} updated",
     ]);
+    }
+
+    public function sync(SyncAllPermissionsAction $action)
+    {
+        $result = $action->sync();
+        Cache::tags(['user_permissions', 'user_roles', 'has_any_role'])->flush();
+        
+        return response()->json([
+            'synced'  => true,
+            'message' => "Permissions synced. Total: {$result['total']}, created: {$result['created']}, updated: {$result['updated']}.",
+            'result'  => $result,
+        ]);
     }
 
     /**

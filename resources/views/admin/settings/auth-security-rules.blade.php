@@ -98,7 +98,7 @@
               </div>
               <div class="">
                 <input type="hidden" name="two_factor_enabled" value="0">
-                <x-toggle name="two_factor_enabled" value="1" :checked="$twoFactorEnabled ?? true" />
+                <x-toggle name="two_factor_enabled" value="1" :checked="$twoFactorEnabled ?? false" />
               </div>
             </div>
 

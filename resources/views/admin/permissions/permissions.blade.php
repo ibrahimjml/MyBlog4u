@@ -11,16 +11,24 @@
        'borderColor'       => 'border-blueGray-200',
        'backgroundColor'   => 'bg-gray-400'
     ])
-<div class="flex justify-between transform -translate-y-40 px-4">
+<div class="flex justify-between transform -translate-y-40 px-4 gap-3">
   <div class="flex gap-3 w-fit">
     @include('admin.permissions.partials.filter')
   </div>
-@can('permission.create')
-  <button id="openPermissionModel"
-        class="text-center ml-0 mr-2 sm:ml-auto w-fit   bg-gray-600  text-white py-2 px-5 rounded-lg font-bold capitalize mb-6">
-        create permission
-  </button>
-@endcan
+  <div class="flex items-center gap-2 sm:ml-auto mb-6">
+    @can('permission.update')
+      <button id="syncPermissions"
+            class="text-center w-fit bg-indigo-600 hover:bg-indigo-700 text-white py-2 px-5 rounded-lg font-bold capitalize">
+            sync permissions
+      </button>
+    @endcan
+    @can('permission.create')
+      <button id="openPermissionModel"
+            class="text-center w-fit bg-gray-600 text-white py-2 px-5 rounded-lg font-bold capitalize">
+            create permission
+      </button>
+    @endcan
+  </div>
 </div>
    <div class="bg-white shadow rounded-xl overflow-hidden w-7xl mx-4 transform -translate-y-40 ">
       @foreach ($permissions as $module => $group)
@@ -264,5 +272,40 @@
           });
       });
     });
+  </script>
+  <script>
+    const syncPermissions = document.getElementById('syncPermissions');
+    if (syncPermissions) {
+      syncPermissions.addEventListener('click', async () => {
+        const originalText = syncPermissions.innerHTML;
+        syncPermissions.disabled = true;
+        syncPermissions.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+
+        try {
+          const response = await fetch("{{ route('admin.permissions.sync') }}", {
+            method: 'POST',
+            headers: {
+              'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+              'Content-Type': 'application/json',
+              'Accept': 'application/json',
+            },
+          });
+          const data = await response.json();
+
+          if (response.ok && data.synced === true) {
+            toastr.success(data.message);
+            window.location.reload();
+          } else {
+            toastr.error(data.message || 'Sync failed');
+          }
+        } catch (error) {
+          console.error('Error:', error);
+          toastr.error('Error syncing permissions');
+        } finally {
+          syncPermissions.disabled = false;
+          syncPermissions.innerHTML = originalText;
+        }
+      });
+    }
   </script>
 @endpush

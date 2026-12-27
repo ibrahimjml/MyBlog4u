@@ -29,7 +29,7 @@ MyBlog4u is a scalable, production-ready social networking platform comes with a
   - **Follow System:** Insta style, follow creators, accept followers, requested followers.
   - **Profile Visiblity:** Switch between public and private only creators with accepted follow can access posts.
   - **Activity Section:** Track the creator history commented, replied, mentioned, posted, liked, followed.
-  - **Reports:** Creators can report articles,comments,profiles based on selecting reasons or typing new reason. 
+  - **Reports:** With Polymorphic relation, Creators can report articles, comments, profiles and user lists based on selecting reasons or typing new reason. 
   - **Bookmark Lists:** Handling both guest and auth, users can save posts into their own list, toggle visibility public/private, users can save others list if they where public one.
 
 ### 👤 Creator Dashboard and Editor
@@ -136,9 +136,15 @@ php artisan migrate
 rm public/storage
 php artisan storage:link
 ```
-8.🗄️ Seed Admin credantials with roles and permessions 
+8.🗄️ Create Admin user
+Follow the steps to enter a name, email, username, and password. Then open /auth/login on your local application and sign in.
 ```
-php artisan db:seed --class=AdminSeeder
+php artisan myblog4u:create:user
+## sync all permissions + roles
+php artisan myblog4u:sync:all
+
+## all permissions localted in `config/permission.php` any update or change just hit this command, or from adminpanel -> permissions -> sync
+php artisan myblog4u:permission:sync
 ```
 9.🗄️ Seed the SMTP configuration important 
 ```
@@ -239,7 +245,7 @@ N8N_WEBHOOK_PHONE=
 - **Configure new smtp in adminpanel->settings->smtp settings**
 - **Test it by sending test mail**
 
-## Test the Application
+## Test the Application with dummy data
 - **Copy .env.testing.example to .env.testing**
 - **Run the commands:**
 ```

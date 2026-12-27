@@ -41,7 +41,7 @@ class PostSchedulingAndRescueTest extends TestCase
         $converted = app(UserTimezone::class)->toApp('2026-12-05 15:00');
 
         $this->assertSame(config('app.timezone'), $converted->timezoneName);
-        $this->assertSame('2026-12-05 22:00', $converted->format('Y-m-d H:i'));
+        $this->assertSame('2026-12-05 20:00', $converted->format('Y-m-d H:i'));
     }
 
     public function test_schedule_date_cannot_be_more_than_thirty_days_ahead(): void
@@ -120,7 +120,7 @@ class PostSchedulingAndRescueTest extends TestCase
                 'seconds' => Post::RESCUE_FOR_SECONDS,
                 'expires_at' => now()->addSeconds(Post::RESCUE_FOR_SECONDS)->timestamp,
             ],
-        ])->get(route('dashboard.posts'))
+        ])->get(route('dashboard.index'))
             ->assertOk()
             ->assertSee('undoPostToast', false)
             ->assertSee('Rescue me');

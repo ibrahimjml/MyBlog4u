@@ -7,6 +7,20 @@ use App\Models\User;
 
 class BookmarkListPolicy
 {
+    public function before(User $user, string $ability, mixed $model = null): bool|null
+    {
+        if ($user->hasRole(\App\Enums\UserRole::ADMIN->value)) {
+            return true;
+        }
+
+        if ($model instanceof BookmarkList && $model->user?->hasRole(\App\Enums\UserRole::ADMIN->value)) {
+            return in_array($ability, ['update', 'delete', 'report'], true)
+               ? false
+               : null;
+        }
+
+        return null;
+    }
     public function view(?User $user, BookmarkList $list): bool
     {
         if ($list->is_public) {
