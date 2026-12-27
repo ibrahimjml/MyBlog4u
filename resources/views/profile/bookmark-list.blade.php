@@ -51,6 +51,11 @@
               <i class="{{ $isSaved ? 'fas text-primary' : 'far' }} fa-bookmark" aria-hidden="true"></i>
               <span data-saved-list-label>{{ $isSaved ? 'Saved' : 'Save list' }}</span>
             </button>
+            <button type="button" onclick="openReportModal('report-bookmark-list-modal')" title="Report list"
+              class="inline-flex items-center gap-2 rounded-full border border-border bg-background px-3 py-1.5 font-semibold text-foreground transition-colors hover:border-destructive hover:text-destructive">
+              <i class="fas fa-flag" aria-hidden="true"></i>
+              Report list
+            </button>
           @endif
         @else
           <a href="{{ route('login') }}"
@@ -82,5 +87,11 @@
       </div>
     @endif
   </div>
+
+  @auth
+    @unless (auth()->user()->is($user))
+      @include('profile.partials.report-bookmark-list', ['list' => $list, 'user' => $user])
+    @endunless
+  @endauth
 
 </x-layout>

@@ -20,7 +20,7 @@
   @endcan
 
   @can('report', $target)
-    <button type="button" onclick="openReport('reportsmodel-{{ $target->id }}')"
+    <button type="button" onclick="openReportModal('reportsmodel-{{ $target->id }}')"
       class="block w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-foreground transition-colors hover:bg-secondary">
       Report
     </button>

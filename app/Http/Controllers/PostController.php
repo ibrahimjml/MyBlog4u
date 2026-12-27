@@ -317,11 +317,6 @@ class PostController extends Controller
 
     private function getReportReasons()
     {
-        return collect(ReportReason::postReasons())->map(function ($case) {
-            return [
-                'name' => $case->name,
-                'value' => $case->value,
-            ];
-        });
+        return ReportReason::postReasons();
     }
 }

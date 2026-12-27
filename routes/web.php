@@ -11,9 +11,7 @@ use App\Http\Controllers\NewsController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\PublicController;
-use App\Http\Controllers\ReportCommentController;
-use App\Http\Controllers\ReportPostController;
-use App\Http\Controllers\ReportProfileController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\TinyMCEController;
@@ -258,10 +256,11 @@ Route::delete('/comment/{comment}', 'deleteComment')->name('delete.comment');
 Route::get('/users/search', 'search_mentioned')->name('comment.users.search');
 });
 /*======================== Reports ========================*/
-Route::prefix('/reports')->group(function () {
-    Route::post('/post/{post}', [ReportPostController::class, 'report_post'])->name('post.report');
-    Route::post('/profile/{user:username}', [ReportProfileController::class, 'report_profile'])->name('profile.report');
-    Route::post('/comment/{comment}', [ReportCommentController::class, 'report_comment'])->name('comment.report');
+Route::prefix('/reports')->controller(ReportController::class)->group(function () {
+    Route::post('/post/{post}', 'post')->name('post.report');
+    Route::post('/profile/{user:username}', 'profile')->name('profile.report');
+    Route::post('/comment/{comment}', 'comment')->name('comment.report');
+    Route::post('/bookmark-list/{bookmarkList}', 'bookmarkList')->whereNumber('bookmarkList')->name('bookmark-list.report');
 });
 
 /*======================== Notifications ========================*/

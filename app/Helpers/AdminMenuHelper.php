@@ -118,11 +118,7 @@ class AdminMenuHelper
              self::item('Post Moderation', 'fas fa-shield-alt', 'admin.posts.moderation.index', 'postmoderation.view'),
              self::item('Tags', 'fas fa-tag', 'admin.tags.index', 'tag.view'),
              self::item('Categories', 'fas fa-list', 'admin.categories.index', 'category.view'),
-             self::dropdown('Reports', 'fas fa-file-alt', 'admin.reports.*', [
-                 self::item('Post Reports', 'fas fa-file-alt', 'admin.reports.posts.index', 'postreport.view'),
-                 self::item('Profile Reports', 'fas fa-file-alt', 'admin.reports.profiles.index', 'profilereport.view'),
-                 self::item('Comments Reports', 'fas fa-file-alt', 'admin.reports.comments.index', 'commentreport.view'),
-             ]),
+             self::item('Reports', 'fas fa-file-alt', 'admin.reports.index', 'report.view'),
              self::item('Featured', 'fas fa-star', 'admin.posts.featured.page', 'post.view'),
              self::item('Slides', 'fas fa-image', 'admin.slides.index', 'slide.view'),
              self::item('Custom pages', 'fas fa-file-alt', 'admin.custom-pages.index', 'custompage.view'),
@@ -235,25 +231,11 @@ class AdminMenuHelper
                 'permission' => 'category.view'
             ],
             [
-                'key'        => 'postreports', 
-                'label'      => 'Post Reports', 
-                'icon'       => 'fas fa-file-alt', 
-                'color'      => 'bg-yellow-500', 
-                'permission' => 'postreport.view'
-            ],
-            [
-                'key'        => 'commentreports', 
-                'label'      => 'Comment Reports', 
-                'icon'       => 'fas fa-file-alt', 
-                'color'      => 'bg-green-500', 
-                'permission' => 'commentreport.view'
-            ],
-            [
-                'key'        => 'profilereports', 
-                'label'      => 'Profile Reports', 
-                'icon'       => 'fas fa-file-alt', 
-                'color'      => 'bg-blue-500', 
-                'permission' => 'profilereport.view'
+                'key'        => 'reports',
+                'label'      => 'Reports',
+                'icon'       => 'fas fa-file-alt',
+                'color'      => 'bg-red-500',
+                'permission' => 'report.view'
             ],
             [
                 'key'        => 'user', 

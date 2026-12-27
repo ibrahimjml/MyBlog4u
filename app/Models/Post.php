@@ -5,6 +5,7 @@ namespace App\Models;
 
 use App\Builders\PostBuilder;
 use App\Enums\PostStatus;
+use App\Models\Concerns\HasReports;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
@@ -13,8 +14,9 @@ use Laravel\Scout\Searchable;
 
 class Post extends Model
 {
-  use HasFactory,Searchable;
+  use HasFactory, Searchable, HasReports;
 
+  public const TABLE = 'posts';
   public const RESCUE_FOR_SECONDS = 30;
 
   protected $fillable = [
@@ -81,11 +83,6 @@ class Post extends Model
   {
     return $this->belongsToMany(User::class,'post_views','post_id','viewer_id');
   }
-  public function reports()
-  {
-    return $this->hasMany(PostReport::class);
-  }
-
   public function lists()
  {
     return $this->belongsToMany(BookmarkList::class, 'bookmarklist_post', 'post_id', 'list_id')

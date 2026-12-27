@@ -4,31 +4,32 @@ namespace App\DTOs;
 
 use App\Enums\ReportReason;
 use App\Http\Requests\App\ReportRequest;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rules\Enum;
 
 class ReportsDTO
 {
     public function __construct(
-      public readonly int $userId,
-      public readonly ReportReason $reason,
-      public readonly ?string $other = null
+        public readonly int $userId,
+        public readonly ReportReason $reason,
+        public readonly ?string $other = null
+    ) {}
 
-    ){}
-     public static function fromRequest(ReportRequest $request): self
+    public static function fromRequest(ReportRequest $request): self
     {
+        $reason = ReportReason::from($request->validated('report_reason'));
+
         return new self(
-            userId: auth()->id(),
-            reason: ReportReason::from($request->validated('report_reason')),
-            other: $request->validated('report_reason') === ReportReason::Other->value ? $request->validated('other') : null
+            userId: (int) auth()->id(),
+            reason: $reason,
+            other: $reason === ReportReason::Other ? $request->validated('other') : null
         );
     }
-    public function toArray()
+
+    public function toArray(): array
     {
-      return [
-        'user_id' => $this->userId,
-        'reason' => $this->reason,
-        'other' => $this->other
-      ];
+        return [
+            'reporter_id' => $this->userId,
+            'reason' => $this->reason,
+            'other' => $this->other,
+        ];
     }
 }

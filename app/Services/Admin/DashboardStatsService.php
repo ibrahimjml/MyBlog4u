@@ -21,9 +21,7 @@ class DashboardStatsService
       'categories' => DB::table('categories')->count(),
       'comments' => DB::table('comments')->count(),
       'blocked' => DB::table('users')->where('is_blocked', 1)->count(),
-      'postreports' => DB::table('post_reports')->count(),
-      'profilereports' => DB::table('profile_reports')->count(),
-      'commentreports' => DB::table('comment_reports')->count(),
+      'reports' => DB::table('reports')->count(),
     ];
   }
 

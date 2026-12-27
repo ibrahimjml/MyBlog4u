@@ -16,14 +16,14 @@ enum ReportReason: string
     public function label(): string
     {
       return match ($this) {
-      self::Spam => 'Spam or copyright issue',
-      self::Abusive => "Abusive or harmful behavior",
-      self::Harasment => 'Harassment or hate speech',
-      self::RulesViolation => 'Broke Community Rules',
+      self::Spam                 => 'Spam or copyright issue',
+      self::Abusive              => "Abusive or harmful behavior",
+      self::Harasment            => 'Harassment or hate speech',
+      self::RulesViolation       => 'Broke Community Rules',
       self::InappropriateUploads => 'Inappropriate uploads images/categories/tags',
-      self::NotInterested => 'Iam not interested',
-      self::NotInBlog => 'This should not be in blogpost',
-      self::Other => 'Other',
+      self::NotInterested        => 'Iam not interested',
+      self::NotInBlog            => 'This should not be in blogpost',
+      self::Other                => 'Other',
 
       };
     }
@@ -56,5 +56,17 @@ enum ReportReason: string
                self::NotInBlog,
                self::Other,
            ];
+    }
+
+    public static function listReasons()
+    {
+        return [
+            self::Spam,
+            self::Abusive,
+            self::Harasment,
+            self::RulesViolation,
+            self::InappropriateUploads,
+            self::Other,
+        ];
     }
 }

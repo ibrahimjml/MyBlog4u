@@ -88,7 +88,7 @@
                     </button>
                     @include('profile.partials.qrcode-model')
                 @elseif(auth()->check())
-                        <button type="button" onclick="openReort()" title="Report" class="{{ $iconButton }}"
+                        <button type="button" onclick="openReportModal('reportprofilemodel')" title="Report" class="{{ $iconButton }}"
                             aria-label="Report profile">
                             <i class="fas fa-flag text-xs" aria-hidden="true"></i>
                         </button>

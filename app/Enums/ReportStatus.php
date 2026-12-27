@@ -5,8 +5,8 @@ namespace App\Enums;
 enum ReportStatus: string
 {
      case Pending = 'pending';
-    case Reviewed = 'reviewed';
-    case Rejected = 'rejected';
+     case Reviewed = 'reviewed';
+     case Rejected = 'rejected';
 
     public function label(): string
     {

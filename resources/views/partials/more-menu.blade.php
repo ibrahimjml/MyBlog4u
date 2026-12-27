@@ -18,7 +18,7 @@
   @endif
 
   @if($canReport)
-    <button type="button" onclick="openReort()"
+    <button type="button" onclick="openReportModal('reportsmodel')"
       class="block w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-foreground transition-colors hover:bg-secondary">
       Report
     </button>

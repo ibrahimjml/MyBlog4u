@@ -42,4 +42,6 @@ yarn-error.log
 *.sublime-workspace
 docs/*
 /ui.md
+/refactor.md
+/todo.md
 /fix.md

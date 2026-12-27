@@ -8,12 +8,14 @@ use App\Models\BookmarkList;
 use App\Models\Comment;
 use App\Models\Notification;
 use App\Models\Post;
+use App\Models\Profile;
 use App\Models\SocialLink;
 use App\Models\User;
 use App\Policies\BookmarkListPolicy;
 use App\Policies\CommentPolicy;
 use App\Policies\NotificationPolicy;
 use App\Policies\PostPolicy;
+use App\Policies\ProfilePolicy;
 use App\Policies\SocialLinkPolicy;
 use App\Policies\UserPolicy;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
@@ -29,6 +31,7 @@ class AuthServiceProvider extends ServiceProvider
     protected $policies = [
       BookmarkList::class=>BookmarkListPolicy::class,
       Post::class=>PostPolicy::class,
+      Profile::class=>ProfilePolicy::class,
       User::class=>UserPolicy::class,
       Comment::class=>CommentPolicy::class,
       SocialLink::class=>SocialLinkPolicy::class,

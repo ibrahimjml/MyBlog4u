@@ -9,6 +9,7 @@ use App\Traits\HasPermissionsTrait;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -211,14 +212,65 @@ class User extends Authenticatable implements MustVerifyEmail
         return $viewer !== null && $viewer->isFollowing($this);
     }
 
-    public function reportsReceived()
+    public function reportsSubmitted(): HasMany
     {
-        return $this->hasMany(ProfileReport::class, 'profile_id');
+        return $this->hasMany(Report::class, 'reporter_id');
     }
 
-    public function reportsSubmitted()
+    public function postReportsReceived(): HasManyThrough
     {
-        return $this->hasMany(ProfileReport::class, 'reporter_id');
+        return $this->hasManyThrough(
+            Report::class,
+            Post::class,
+            'user_id',
+            'reportable_id',
+            'id',
+            'id'
+        )->where('reports.reportable_type', Post::TABLE);
+    }
+
+    public function profileReportsReceived(): HasManyThrough
+    {
+        return $this->hasManyThrough(
+            Report::class,
+            Profile::class,
+            'user_id',
+            'reportable_id',
+            'id',
+            'id'
+        )->where('reports.reportable_type', Profile::TABLE);
+    }
+
+    public function commentReportsReceived(): HasManyThrough
+    {
+        return $this->hasManyThrough(
+            Report::class,
+            Comment::class,
+            'user_id',
+            'reportable_id',
+            'id',
+            'id'
+        )->where('reports.reportable_type', Comment::TABLE);
+    }
+
+    public function bookmarkListReportsReceived(): HasManyThrough
+    {
+        return $this->hasManyThrough(
+            Report::class,
+            BookmarkList::class,
+            'user_id',
+            'reportable_id',
+            'id',
+            'list_id'
+        )->where('reports.reportable_type', BookmarkList::TABLE);
+    }
+
+    public function getReportsReceivedCountAttribute(): int
+    {
+        return (int) ($this->attributes['post_reports_received_count'] ?? 0)
+            + (int) ($this->attributes['profile_reports_received_count'] ?? 0)
+            + (int) ($this->attributes['comment_reports_received_count'] ?? 0)
+            + (int) ($this->attributes['bookmark_list_reports_received_count'] ?? 0);
     }
 
     public function socialLinks()

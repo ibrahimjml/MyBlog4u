@@ -3,16 +3,19 @@
 namespace App\Models;
 
 use App\Enums\BookmarkList\DefaultBookmarkList;
+use App\Models\Concerns\HasReports;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class BookmarkList extends Model
 {
-    use HasFactory, HasUuids;
+    use HasFactory, HasUuids, HasReports;
+
+    public const TABLE = 'bookmarklists';
 
     public $primaryKey = 'list_id';
-    public $table = 'bookmarklists';
+    public $table = self::TABLE;
     protected $fillable = ['user_id', 'name', 'slug', 'description', 'is_public'];
     protected $casts = ['is_public' => 'boolean'];
 

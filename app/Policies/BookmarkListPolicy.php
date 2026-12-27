@@ -25,4 +25,9 @@ class BookmarkListPolicy
     {
         return $list->isOwnedBy($user) && ! $list->isDefault();
     }
+
+    public function report(User $user, BookmarkList $list): bool
+    {
+        return $list->is_public && ! $list->isOwnedBy($user);
+    }
 }

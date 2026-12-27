@@ -37,7 +37,7 @@ enum NotificationType:string
         self::POSTCREATED   => 'get notified when someone posted new.',
         self::POSTAPPROVED  => 'get notified when your post has been approved.',
         self::COMMENTS      => 'get notified when someone commented or replied on post.',
-        self::REPORT        => 'get notified when report has been made in post, profile or comment.',
+        self::REPORT        => 'get notified when report has been made in post, profile, comment or list.',
         self::FOLLOW        => 'get notified when someone requested to follow.',
         self::FOLLOWACCEPT  => 'get notified when someone accept follows requests.',
         self::VIEWEDPROFILE => 'get notified when someone viewed user profile.',

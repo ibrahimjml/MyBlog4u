@@ -5,8 +5,8 @@ namespace App\Providers;
 use App\Contracts\Services\ActiveSessionService as ActiveSessionContract;
 use App\Contracts\Services\TrustedDeviceService as TrustedDeviceContract;
 use App\Contracts\Services\TwoFactorService as TwoFactorContract;
-use App\Models\{BookmarkList, Category, Like, Post, PostReport, Setting, SmtpSetting, User};
-use App\Observers\{ BookmarkListObserver, LikeObserver, PostObserver, PostReportObserver, CategoryObserver, UserObserver};
+use App\Models\{BookmarkList, Category, Comment, Like, Post, Profile, Report, Setting, SmtpSetting, User};
+use App\Observers\{ BookmarkListObserver, LikeObserver, PostObserver, ReportObserver, CategoryObserver, UserObserver};
 use App\Repositories\Caches\BookmarkListCacheDecorator;
 use App\Repositories\Caches\CategoryCacheDecorator;
 use App\Repositories\Caches\DashboardCacheDecorator;
@@ -33,6 +33,7 @@ use App\Services\Sitemap\Sitemap;
 use App\Services\TwoFactorService;
 use App\Services\User\ActiveSessionService;
 use App\Services\User\TrustedDeviceService;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\RateLimiter;
@@ -110,6 +111,12 @@ class AppServiceProvider extends ServiceProvider
    */
   public function boot(): void
   {
+    Relation::morphMap([
+      Post::TABLE => Post::class,
+      Profile::TABLE => Profile::class,
+      Comment::TABLE => Comment::class,
+      BookmarkList::TABLE => BookmarkList::class,
+    ]);
 
     $this->loadTelescopeMigrationsOnLocal();            // load migrations files only on local dev 
     app(MediaDriverResolver::class)->resolveAndApply(); // Media Driver Set Primary driver from admin control panel choosen one 
@@ -148,7 +155,7 @@ class AppServiceProvider extends ServiceProvider
   {
     Post::observe(PostObserver::class);
     Like::observe(LikeObserver::class);
-    PostReport::observe(PostReportObserver::class);
+    Report::observe(ReportObserver::class);
     User::observe(UserObserver::class);
     Category::observe(CategoryObserver::class);
     BookmarkList::observe(BookmarkListObserver::class);

@@ -2,13 +2,16 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasReports;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Comment extends Model
 {
-    use HasFactory, HasUuids;
+    use HasFactory, HasUuids, HasReports;
+
+    public const TABLE = 'comments';
 
     protected $fillable =[
      'user_id','post_id','parent_id','content','replies_count'
@@ -52,8 +55,4 @@ class Comment extends Model
     ])->withCount('replies');
 }
 
-    public function reports()
-    {
-      return $this->hasMany(CommentReport::class);
-    }
 }

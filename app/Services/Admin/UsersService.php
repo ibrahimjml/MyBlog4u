@@ -18,7 +18,16 @@ class UsersService
         $filter = new Fluent($filters);
 
   return User::with(['roles','roles.permissions','userPermissions','activation']) 
-                ->withCount(['reportsSubmitted', 'reportsReceived','followings','followers','posts'])
+                ->withCount([
+                    'reportsSubmitted',
+                    'postReportsReceived',
+                    'profileReportsReceived',
+                    'commentReportsReceived',
+                    'bookmarkListReportsReceived',
+                    'followings',
+                    'followers',
+                    'posts',
+                ])
                ->latest()
                ->filter($filter)
                ->paginate(6)

@@ -10,9 +10,9 @@ use App\Events\MentionedUserEvent;
 use App\Events\NewRegistered;
 use App\Events\PostCreatedEvent;
 use App\Events\PostLikedEvent;
-use App\Events\PostReportEvent;
 use App\Events\ProfileViewedEvent;
 use App\Events\ReplyCommentEvent;
+use App\Events\ReportCreatedEvent;
 use App\Events\ReportStatusUpdateEvent;
 use App\Events\SessionLoggedOutEvent;
 use App\Events\SitemapRendering;
@@ -25,8 +25,8 @@ use App\Listeners\SendFollowNotification;
 use App\Listeners\SendLikeNotification;
 use App\Listeners\SendMentionedNotification;
 use App\Listeners\SendPostNotification;
-use App\Listeners\SendPostReportNotification;
 use App\Listeners\SendProfileViewNotification;
+use App\Listeners\SendReportCreatedNotification;
 use App\Listeners\SendReplyNotification;
 use App\Listeners\SendReportStatusNotification;
 use App\Listeners\TouchActiveSession;
@@ -69,8 +69,8 @@ class EventServiceProvider extends ServiceProvider
         ProfileViewedEvent::class => [
           SendProfileViewNotification::class,
         ],
-        PostReportEvent::class => [
-          SendPostReportNotification::class,
+        ReportCreatedEvent::class => [
+          SendReportCreatedNotification::class,
         ],
         ReportStatusUpdateEvent::class => [
           SendReportStatusNotification::class,
