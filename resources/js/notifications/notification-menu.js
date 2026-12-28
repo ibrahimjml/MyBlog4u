@@ -6,14 +6,6 @@ const onReady = (callback) => {
     }
 };
 
-document.addEventListener('click', (event) => {
-    if (!(event.target instanceof Element)) return;
-
-    const button = event.target.closest('.filter-btn');
-    if (!button) return;
-
-    applyMenuFilter(button);
-});
 
 const initNotificationPage = () => {
     const filters = document.getElementById('notifications-page-filters');

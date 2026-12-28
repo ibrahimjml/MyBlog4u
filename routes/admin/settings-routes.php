@@ -5,7 +5,14 @@ use App\Http\Controllers\Admin\Settings\AuthSecurityController;
 use App\Http\Controllers\Admin\Settings\BackupsController;
 use App\Http\Controllers\Admin\Settings\ManageNotificationController;
 use App\Http\Controllers\Admin\Settings\SmtpController;
+use App\Http\Controllers\Admin\Settings\SocialSettingController;
 use Illuminate\Support\Facades\Route;
+
+// Social Settings
+Route::prefix('social')->controller(SocialSettingController::class)->name('social.')->group(function () {
+    Route::get('/', 'edit')->name('edit')->middleware('permission:social.view');
+    Route::put('/update', 'update')->name('update')->middleware('permission:social.update');
+});
 
 // system settings
 Route::prefix('settings')->name('settings.')->group(function () {

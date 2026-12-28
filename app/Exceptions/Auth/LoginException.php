@@ -18,6 +18,6 @@ class LoginException extends Exception
 
     public static function notActivated(): self
     {
-        return new self('Your account has not yet been activated, when approved you will get notified.');
+        return new self('Your account requires activation, you will get notified once approved.');
     }
 }

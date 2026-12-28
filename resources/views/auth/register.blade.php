@@ -126,6 +126,8 @@
           Create account
         </button>
       </form>
+      {{-- social login --}}
+      <x-social-login action="Sign up" />
     </section>
 
     <p class="mt-6 text-center text-sm text-muted-foreground">

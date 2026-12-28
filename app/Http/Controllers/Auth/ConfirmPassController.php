@@ -13,7 +13,13 @@ class ConfirmPassController extends Controller
    */
   public function __invoke(Request $request)
   {
-    if (!Hash::check($request->password, $request->user()->password)) {
+    if ($request->session()->get('auth.social_login')) {
+      $request->session()->passwordConfirmed();
+
+      return redirect()->intended();
+    }
+
+    if (!Hash::check((string) $request->password, $request->user()->password)) {
       return back()->withErrors([
         'password' => ['The provided password does not match our records.']
       ]);

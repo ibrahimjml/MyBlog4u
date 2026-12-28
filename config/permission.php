@@ -184,5 +184,11 @@ return [
                 'analytics.update' => 'Update Google Analytics settings',
             ],
         ],
+        'Socials' => [
+            'permissions' => [
+                'social.view'   => 'Access to all Social providers',
+                'social.update' => 'Permission to update social settings',
+            ],
+        ],
     ],
 ];

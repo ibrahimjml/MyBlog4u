@@ -154,6 +154,7 @@ class AdminMenuHelper
        return [
             self::item('API Rate Limits', 'fas fa-rocket', 'admin.api-limits.index', 'limit.view'),
             self::item('Auth & Security', 'fas fa-shield-alt', 'admin.settings.auth.index', 'authsecurity.view'),
+            self::item('Social Login', 'fas fa-share-alt', 'admin.social.edit', 'social.view'),
             self::item('Media Setting', 'fas fa-image', 'admin.settings.media.index', 'media.view'),
             self::item('smtp mail', 'fas fa-envelope', 'admin.settings.smtp', 'smtp.view'),
             self::item('Backups', 'fas fa-database', 'admin.settings.backup.view', 'backup.view'),

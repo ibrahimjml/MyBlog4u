@@ -25,15 +25,21 @@
       <form class="space-y-5 px-6 py-6 sm:px-8" action="{{ route('confirm.password') }}" method="POST">
         @csrf
 
-        <div>
-          <label for="password" class="{{ $labelClass }}">Password</label>
-          <input id="password" type="password" name="password" required autocomplete="current-password"
-            class="{{ $inputClass }} @error('password') border-destructive @enderror" placeholder="••••••••"
-            autofocus>
-          @error('password')
-            <p class="{{ $errorClass }}">{{ $message }}</p>
-          @enderror
-        </div>
+        @if(session('auth.social_login'))
+          <p class="text-sm text-muted-foreground">
+            You signed in with a social provider. Click below to continue without entering a password.
+          </p>
+        @else
+          <div>
+            <label for="password" class="{{ $labelClass }}">Password</label>
+            <input id="password" type="password" name="password" required autocomplete="current-password"
+              class="{{ $inputClass }} @error('password') border-destructive @enderror" placeholder="••••••••"
+              autofocus>
+            @error('password')
+              <p class="{{ $errorClass }}">{{ $message }}</p>
+            @enderror
+          </div>
+        @endif
 
         <button type="submit"
           class="w-full rounded-full bg-primary px-5 py-3 font-mono text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">

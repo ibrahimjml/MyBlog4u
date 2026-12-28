@@ -23,6 +23,7 @@
         <h1 class="mt-2 font-display text-2xl font-bold tracking-tight text-foreground">Login</h1>
         <p class="mt-2 text-sm text-muted-foreground">Sign in to continue to your reading list.</p>
       </header>
+      
 
       <form id="recaptcha" class="space-y-5 px-6 py-6 sm:px-8" method="POST" action="{{ route('login.post') }}">
         @csrf
@@ -65,6 +66,8 @@
           Login
         </button>
       </form>
+      {{-- social login --}}
+      <x-social-login action="Sign in" /> 
     </section>
 
     <p class="mt-6 text-center text-sm text-muted-foreground">

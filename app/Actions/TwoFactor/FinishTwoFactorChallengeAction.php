@@ -24,6 +24,9 @@ class FinishTwoFactorChallengeAction
         $remember = (bool) $request->session()->pull('2fa:remember', false);
 
         $this->completeChallenge->handle($user, $remember);
+
+       session()->put('auth.social_login', true);
+
         $this->createActiveSession->create($request);
         $this->migrateGuestBookmarks->execute($user);
 

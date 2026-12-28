@@ -2,7 +2,7 @@
 
 
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Auth\{ ConfirmPassController,ForgotPassController, IdentityVerificationController, LoginController, RegisterController, EmailVerificationController };
+use App\Http\Controllers\Auth\{ ConfirmPassController,ForgotPassController, IdentityVerificationController, LoginController, RegisterController, EmailVerificationController, SocialLoginController };
 use App\Http\Controllers\TwoFactorSessionController;
 
 Route::prefix('auth')
@@ -47,6 +47,12 @@ Route::prefix('auth')
       });
 
   });
+    // social login
+    Route::controller(SocialLoginController::class)->group(function () {
+        Route::get('auth/{provider}', 'redirectToProvider')->name('auth.social');
+        Route::get('auth/callback/{provider}', 'handleProviderCallback')->name('auth.social.callback');
+    });
+
     // two factor challenge
     Route::prefix('two-factor')
           ->controller(TwoFactorSessionController::class)
