@@ -14,6 +14,7 @@ class LoginContext
     public function __construct(
         public readonly LoginUserDTO $dto,
         public readonly User $user,
+        public readonly ?bool $bySocialLogin = false,
     ) {}
 
     public function requiresTwoFactor(): bool

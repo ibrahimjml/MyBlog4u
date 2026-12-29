@@ -31,6 +31,7 @@ class PrepareTwoFactorChallenge
         session()->put([
            '2fa:user:id'  => $context->user->id,
            '2fa:remember' => $context->dto->remember,
+           '2fa:social:login' => (bool) $context->bySocialLogin,
         ]);
 
         return $next($context);

@@ -22,10 +22,13 @@ class FinishTwoFactorChallengeAction
     public function handle(User $user, Request $request): RedirectResponse
     {
         $remember = (bool) $request->session()->pull('2fa:remember', false);
+        $bySocial = (bool) $request->session()->pull('2fa:social:login', false);
 
         $this->completeChallenge->handle($user, $remember);
 
-       session()->put('auth.social_login', true);
+        if($bySocial) {
+            session()->put('auth.social_login', true);
+        }
 
         $this->createActiveSession->create($request);
         $this->migrateGuestBookmarks->execute($user);
@@ -41,6 +44,7 @@ class FinishTwoFactorChallengeAction
         $request->session()->forget([
             '2fa:user:id',
             '2fa:remember',
+            '2fa:social:login'
         ]);
 
         toastr()->success('Logged in successfully', ['timeOut' => 1000]);

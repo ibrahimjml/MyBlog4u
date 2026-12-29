@@ -34,7 +34,7 @@ class LoginSocialUserAction
         );
 
         $context = app(Pipeline::class)
-            ->send(new LoginContext($dto, $user))
+            ->send(new LoginContext($dto, $user, bySocialLogin: true))
             ->through([
                 EnsureGlobalTwoFactorEnabled::class,
                 SkipChallengeForTrustedDevice::class,
