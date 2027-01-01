@@ -3,6 +3,7 @@
 namespace App\Helpers;
 
 use Closure;
+use Illuminate\Support\Str;
 
 class AdminMenuHelper
 {
@@ -47,13 +48,21 @@ class AdminMenuHelper
                 continue;
             }
 
+            $meta = $stat['meta'] ?? null;
+
             $stats[] = [
                 'key'        => $stat['key'],
                 'label'      => $stat['label'],
                 'icon'       => $stat['icon'],
                 'color'      => $stat['color'],
+                'action'     => $stat['action'] ?? null,
                 'permission' => $stat['permission'],
                 'value'      => $values[$stat['key']] ?? 0,
+                'meta'       => $meta ? [
+                    'value' => (int) ($values[$meta['key']] ?? 0),
+                    'label' => $meta['label'],
+                    'tone'  => $meta['tone'] ?? 'amber',
+                ] : null,
             ];
         }
 
@@ -118,6 +127,7 @@ class AdminMenuHelper
              self::item('Post Moderation', 'fas fa-shield-alt', 'admin.posts.moderation.index', 'postmoderation.view'),
              self::item('Tags', 'fas fa-tag', 'admin.tags.index', 'tag.view'),
              self::item('Categories', 'fas fa-list', 'admin.categories.index', 'category.view'),
+             self::item('Comments', 'fas fa-comments', 'admin.comments.index', 'comment.view'),
              self::item('Reports', 'fas fa-file-alt', 'admin.reports.index', 'report.view'),
              self::item('Featured', 'fas fa-star', 'admin.posts.featured.page', 'post.view'),
              self::item('Slides', 'fas fa-image', 'admin.slides.index', 'slide.view'),
@@ -128,9 +138,11 @@ class AdminMenuHelper
     private static function getPrivilegesItems()
     {
         return [
-           self::item('Users', 'fas fa-user', 'admin.users.page', 'user.view'),
-           self::item('Roles', 'fas fa-user-tag', 'admin.roles.index', 'role.view'),
-           self::item('Permissions', 'fas fa-key', 'admin.permissions.index', 'permission.view'),
+            self::item('Members', 'fas fa-user', 'admin.users.page', 'user.view'),
+            self::subMenu('ACL', 'fas fa-lock', [
+                self::item('Roles', 'fas fa-user-tag', 'admin.roles.index', 'role.view'),
+                self::item('Permissions', 'fas fa-key', 'admin.permissions.index', 'permission.view'),
+            ]),
         ];
     }
     
@@ -201,7 +213,13 @@ class AdminMenuHelper
                 'label'      => 'Posts', 
                 'icon'       => 'far fa-image', 
                 'color'      => 'bg-yellow-500', 
-                'permission' => 'post.view'
+                'action'     => route('admin.posts.page'),
+                'permission' => 'post.view',
+                'meta'       => [
+                    'key'   => 'pending_posts',
+                    'label' => 'posts require approval',
+                    'tone'  => 'amber',
+                ],
             ],
             [
                 'key'        => 'likes', 
@@ -215,13 +233,15 @@ class AdminMenuHelper
                 'label'      => 'Comments', 
                 'icon'       => 'far fa-comment', 
                 'color'      => 'bg-green-500', 
+                'action'     => route('admin.comments.index'),
                 'permission' => 'post.view'
             ],
             [
                 'key'        => 'hashtags', 
                 'label'      => 'Tags', 
                 'icon'       => 'fas fa-tag', 
-                'color'      => 'bg-blue-500', 
+                'color'      => 'bg-blue-500',
+                'action'     => route('admin.tags.index'),
                 'permission' => 'tag.view'
             ],
             [
@@ -229,6 +249,7 @@ class AdminMenuHelper
                 'label'      => 'Categories', 
                 'icon'       => 'fas fa-list', 
                 'color'      => 'bg-blue-500', 
+                'action'     => route('admin.categories.index'),
                 'permission' => 'category.view'
             ],
             [
@@ -236,6 +257,7 @@ class AdminMenuHelper
                 'label'      => 'Reports',
                 'icon'       => 'fas fa-file-alt',
                 'color'      => 'bg-red-500',
+                'action'     => route('admin.reports.index'),
                 'permission' => 'report.view'
             ],
             [
@@ -243,13 +265,20 @@ class AdminMenuHelper
                 'label'      => 'Users', 
                 'icon'       => 'far fa-user', 
                 'color'      => 'bg-gray-500', 
-                'permission' => 'user.view'
+                'action'     => route('admin.users.page'),
+                'permission' => 'user.view',
+                'meta'       => [
+                    'key'   => 'pending_users',
+                    'label' => 'users require activation',
+                    'tone'  => 'amber',
+                ],
             ],
             [
                 'key'        => 'blocked', 
                 'label'      => 'Blocked', 
                 'icon'       => 'fa fa-ban', 
                 'color'      => 'bg-yellow-500', 
+                'action'     => route('admin.users.page',['blocked' => true]),
                 'permission' => 'user.view'
             ]
         ];
@@ -266,14 +295,39 @@ class AdminMenuHelper
         ?string $permission = null,
          array $extra = []): array
     {
+        $active = request()->routeIs($routeName);
+
+        if (! $active && str_ends_with($routeName, '.index')) {
+            $active = request()->routeIs(Str::beforeLast($routeName, '.index').'.*');
+        }
+
         return array_merge([
             'label'      => $label,
             'icon'       => $icon,
             'url'        => route($routeName),
             'route'      => $routeName,
             'permission' => $permission,
-            'active'     => request()->routeIs($routeName),
+            'active'     => $active,
         ], $extra);
+    }
+
+    /**
+     * Build a collapsible menu item backed by subItems.
+     *
+     * @param  array<int, array<string, mixed>>  $subItems
+     * @return array<string, mixed>
+     */
+    private static function subMenu(string $label, string $icon, array $subItems): array
+    {
+        return [
+            'label'      => $label,
+            'icon'       => $icon,
+            'url'        => null,
+            'route'      => null,
+            'permission' => null,
+            'active'     => false,
+            'subItems'   => $subItems,
+        ];
     }
 
     /**
@@ -298,6 +352,42 @@ class AdminMenuHelper
     }
 
     /**
+     * Normalize a subItem definition into the internal menu item shape.
+     *
+     * Supports both `label/url/route` and `name/path` definitions.
+     *
+     * @param  array<string, mixed>  $subItem
+     * @return array<string, mixed>
+     */
+    private static function normalizeSubItem(array $subItem): array
+    {
+        if (isset($subItem['label'])) {
+            return array_merge([
+                'icon'       => 'fas fa-circle',
+                'url'        => null,
+                'route'      => null,
+                'permission' => null,
+                'active'     => false,
+            ], $subItem);
+        }
+
+        $routeName = $subItem['route'] ?? null;
+        $url = $subItem['path'] ?? ($routeName ? route($routeName) : null);
+        $active = $routeName
+            ? request()->routeIs($routeName)
+            : ($url !== null && request()->fullUrlIs($url));
+
+        return [
+            'label'      => $subItem['name'] ?? $subItem['label'] ?? '',
+            'icon'       => $subItem['icon'] ?? 'fas fa-circle',
+            'url'        => $url,
+            'route'      => $routeName,
+            'permission' => $subItem['permission'] ?? null,
+            'active'     => $active,
+        ];
+    }
+
+    /**
      * @param  array<int, array<string, mixed>>  $items
      * @return array<int, array<string, mixed>>
      */
@@ -307,6 +397,14 @@ class AdminMenuHelper
         $visible = [];
 
         foreach ($items as $item) {
+            if (! empty($item['subItems'])) {
+                $item['children'] = array_map(
+                    fn (array $subItem): array => self::normalizeSubItem($subItem),
+                    $item['subItems'],
+                );
+                unset($item['subItems']);
+            }
+
             if (! self::can($item['permission'] ?? null, $user)) {
                 continue;
             }
@@ -323,6 +421,8 @@ class AdminMenuHelper
                 }
 
                 $item['children'] = $children;
+                $item['active'] = (bool) ($item['active'] ?? false)
+                    || in_array(true, array_column($children, 'active'), true);
             }
 
             $visible[] = $item;

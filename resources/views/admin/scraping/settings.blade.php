@@ -1,9 +1,9 @@
-@extends('admin.partials.layout')
+@extends('layouts.admin')
 @section('title', 'Cron Scrap | Dashboard')
 @section('content')
   <!-- Header -->
-  @include('admin.partials.header', ['linktext' => 'Setup Scrap Cron', 'route' => 'admin.scraping.setting.index', 'value' => request('search')])
-  <div class="max-w-6xl mx-auto py-8 px-4 transform -translate-y-48">
+  <x-admin-header linktext="Setup Scrap Cron" route="admin.scraping.setting.index" :value="request('search')" />
+  <div class="max-w-6xl mx-auto py-8 px-4">
     <div class="flex flex-wrap">
       <div class="w-full lg:w-10/12 mx-auto px-4 space-y-6">
         <!-- start/ Setup Scraping Configuration -->

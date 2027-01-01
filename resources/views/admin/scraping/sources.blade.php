@@ -36,25 +36,8 @@
         <td>
           {{ $source->posts_count }}
         </td>
-        <td>
-          <div class="flex items-center gap-3">
-            <form action="{{ route('admin.scraping.sources.run',$source) }}" method="POST">
-              @csrf
-              <button type="submit" class="crawl-btn">
-                <i class="fas fa-play text-xs text-green-500"></i>
-              </button>
-            </form>
-            <button data-update-route="{{ route('admin.scraping.sources.update',$source) }}"
-                    data-sources='@json($sourcePayload[$source->id] ?? [])' 
-                    class="edit-btn w-6 h-6 rounded-[50%] bg-slate-50 text-blue-500 hover:bg-opacity-65 transition-bg-opacity duration-100">
-              <i class="fas fa-edit"></i>
-            </button>
-            <button data-delete-route="{{ route('admin.scraping.sources.destroy',$source) }}"
-                   data-source-name="{{$source->name}}" 
-                   class="delete-btn rounded-lg text-red-600 p-2  hover:text-red-300 transition-colors duration-100">
-               <i class="fas fa-trash"></i>
-             </button>
-          </div>
+        <td class="p-2">
+          @include('admin.scraping.partials.actions', ['source' => $source])
         </td>
       </tr>
       @empty 

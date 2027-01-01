@@ -1,36 +1,30 @@
-@extends('admin.partials.layout')
+@extends('layouts.admin')
 @section('title', 'Permissions page | Dashboard')
 @section('content')
 
-<div class="md:ml-64 ">
-  @include('admin.partials.header', [
-       'linktext'           => 'Manage Permissions', 
-       'route'              => 'admin.permissions.index', 
-       'value'              => request('search'),
-       'searchColor'       => 'bg-blueGray-200',
-       'borderColor'       => 'border-blueGray-200',
-       'backgroundColor'   => 'bg-gray-400'
-    ])
-<div class="flex justify-between transform -translate-y-40 px-4 gap-3">
-  <div class="flex gap-3 w-fit">
-    @include('admin.permissions.partials.filter')
-  </div>
-  <div class="flex items-center gap-2 sm:ml-auto mb-6">
-    @can('permission.update')
-      <button id="syncPermissions"
-            class="text-center w-fit bg-indigo-600 hover:bg-indigo-700 text-white py-2 px-5 rounded-lg font-bold capitalize">
-            sync permissions
-      </button>
-    @endcan
-    @can('permission.create')
-      <button id="openPermissionModel"
-            class="text-center w-fit bg-gray-600 text-white py-2 px-5 rounded-lg font-bold capitalize">
-            create permission
-      </button>
-    @endcan
-  </div>
-</div>
-   <div class="bg-white shadow rounded-xl overflow-hidden w-7xl mx-4 transform -translate-y-40 ">
+<div class="pb-8">
+  <x-admin-header linktext="Manage Permissions" route="admin.permissions.index" :value="request('search')">
+    <x-slot:filters>
+      <div class="flex flex-wrap justify-between gap-3">
+        <div class="flex gap-3 w-fit">
+          @include('admin.permissions.partials.filter')
+        </div>
+        <div class="flex items-center gap-2">
+          @can('permission.update')
+            <button id="syncPermissions" class="bg-indigo-600 hover:bg-indigo-700 text-white py-2 px-5 rounded-xl text-sm font-bold capitalize">
+              sync permissions
+            </button>
+          @endcan
+          @can('permission.create')
+            <button id="openPermissionModel" class="bg-slate-900 text-white py-2 px-5 rounded-xl text-sm font-bold capitalize">
+              create permission
+            </button>
+          @endcan
+        </div>
+      </div>
+    </x-slot:filters>
+  </x-admin-header>
+   <div class="bg-white shadow rounded-xl overflow-hidden max-w-7xl mx-4 mt-6">
       @foreach ($permissions as $module => $group)
         <x-tables.table id="tablepermissions" :headers="['#', 'Permission', 'Module', 'Description', 'CreatedAt', 'Actions']"
           title="{{ $module }} Permissions">
@@ -45,27 +39,8 @@
               <td>{{ $permission->module ?? '--' }}</td>
               <td>{{ $permission->description ?? '--' }}</td>
               <td class="p-2">{{ $permission->created_at->format('Y-m-d') }}</td>
-              <td class="text-white p-2">
-                <div class="flex gap-2 justify-start">
-                  @can('permission.delete')
-                    <form class="permissiondelete" action="{{ route('admin.permissions.destroy', $permission->id) }}" method="POST">
-                      @csrf
-                      @method('delete')
-                      <button type="submit" class="text-red-500 rounded-lg p-2 cursor-pointer hover:text-red-300">
-                        <i class="fas fa-trash"></i>
-                      </button>
-                    </form>
-                  @endcan
-                  @can('permission.update')
-                    <button data-name="{{ $permission->name }}"
-                            data-id="{{ $permission->id }}"
-                            data-module="{{$permission->module}}"
-                            data-description="{{$permission->description}}"
-                      class="permissionedit text-gray-500 rounded-lg p-2 cursor-pointer hover:text-gray-300">
-                      <i class="fas fa-edit"></i>
-                    </button>
-                  @endcan
-                </div>
+              <td class="p-2">
+                @include('admin.permissions.partials.actions', ['permission' => $permission])
               </td>
             </tr>
           @endforeach

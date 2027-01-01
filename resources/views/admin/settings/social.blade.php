@@ -1,18 +1,14 @@
-@extends('admin.partials.layout')
+@extends('layouts.admin')
 @section('title', 'Social Login | Dashboard')
 @section('content')
-  @include('admin.partials.header', [
-      'linktext' => 'Social Login',
-      'route' => 'admin.social.edit',
-      'value' => request('search')
-      ])
+  <x-admin-header linktext="Social Login" route="admin.social.edit" :value="request('search')" />
 
   @php
     $masterEnabled = filter_var(old('social_login_enable', $settings['social_login_enable'] ?? '0'), FILTER_VALIDATE_BOOLEAN);
     $currentStyle = old('social_login_style', $settings['social_login_style'] ?? \App\Enums\Socials\SocialLoginStyle::DEFAULT->value);
   @endphp
 
-  <div class="md:ml-64 w-full mx-auto transform -translate-y-48">
+  <div class="w-full mx-auto px-4 py-6">
     <div class="flex flex-wrap">
       <div class="w-full lg:w-10/12 px-4">
         <div class="relative flex flex-col min-w-0 break-words w-full mb-6 shadow-lg rounded-lg bg-blueGray-100 border-0">

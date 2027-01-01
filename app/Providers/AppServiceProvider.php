@@ -29,6 +29,7 @@ use App\Repositories\Interfaces\PostInterface;
 use App\Repositories\Interfaces\TagInterface;
 use App\Repositories\Interfaces\UserInterface;
 use App\Services\MediaDriverResolver;
+use App\View\Components\AdminHeader;
 use App\Services\Sitemap\Sitemap;
 use App\Services\TwoFactorService;
 use App\Services\User\ActiveSessionService;
@@ -164,6 +165,7 @@ class AppServiceProvider extends ServiceProvider
   {
     // Custom Blade component for post card
     Blade::component('partials.postcard', 'postcard');
+    Blade::component('admin-header', AdminHeader::class);
 
     // Custom Blade directive to check status of following relationship
     Blade::if('following', function ($status) {

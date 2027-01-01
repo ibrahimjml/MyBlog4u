@@ -51,6 +51,7 @@ return [
         ],
         'Comments' => [
             'permissions' => [
+                'comment.view'   => 'View comments',
                 'comment.edit'   => 'Edit comments',
                 'comment.delete' => 'Delete comments',
             ],

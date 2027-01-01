@@ -1,24 +1,37 @@
-<div class="rounded-t mb-0 px-4 py-3 border-0 w-fit">
-  <div class="flex flex-wrap items-center">
-    <div class="relative w-full px-4 max-w-full flex-grow flex-1">
-      <h3 class="font-semibold text-lg text-blueGray-500">
-        {{ $title ?? 'Admin Table' }}
-      </h3>
-    </div>
-  </div>
+@props([
+  'id' => null,
+  'headers' => [],
+  'title' => 'Admin Table',
+  'type' => 'table',
+])
+
+@php
+  $type = in_array($type, ['table', 'stack', 'detailed'], true) ? $type : 'table';
+@endphp
+
+<div class="border-b border-slate-100 px-4 py-4">
+  <h3 class="text-lg font-semibold text-slate-700">
+    {{ $title }}
+  </h3>
 </div>
 
-<div class="w-full overflow-x-auto">
-  <table id="{{$id}}"  class="min-w-max table-auto w-full">
-    <thead class="text-left px-4">
-      <tr class="bg-blueGray-200 text-blueGray-500">
-        @foreach($headers as $header)
-          <th class="p-2">{{ $header }}</th>
-        @endforeach
-      </tr>
-    </thead>
-    <tbody class="text-left">
-      {{ $slot }}
-    </tbody>
-  </table>
-</div>
+@if ($type === 'stack')
+  <div class="grid grid-cols-1 gap-4 p-4 lg:grid-cols-3">
+    {{ $slot }}
+  </div>
+@else
+  <div class="w-full overflow-x-auto">
+    <table id="{{ $id }}" class="min-w-max table-auto w-full">
+      <thead class="text-left">
+        <tr class="{{ $type === 'detailed' ? 'bg-slate-800 text-slate-200' : 'bg-slate-100 text-slate-500' }}">
+          @foreach ($headers as $header)
+            <th class="px-3 py-3 text-xs font-semibold uppercase tracking-wide">{{ $header }}</th>
+          @endforeach
+        </tr>
+      </thead>
+      <tbody class="text-left {{ $type === 'detailed' ? 'divide-y divide-slate-200' : '' }}">
+        {{ $slot }}
+      </tbody>
+    </table>
+  </div>
+@endif

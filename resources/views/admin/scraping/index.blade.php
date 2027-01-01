@@ -1,4 +1,4 @@
-@extends('admin.partials.layout')
+@extends('layouts.admin')
 @section('title', 'Web Scraping | Dashboard')
 @push('admin-styles')
   <style>
@@ -15,8 +15,8 @@
 @endpush
 @section('content')
   <!-- Header -->
-  @include('admin.partials.header', ['linktext' => 'Web Scraping', 'route' => 'admin.scraping.index', 'value' => request('search')])
-  <div class="md:ml-64 w-full mx-auto transform -translate-y-48 overflow-hidden">
+  <x-admin-header linktext="Web Scraping" route="admin.scraping.index" :value="request('search')" />
+  <div class="w-full mx-auto px-4 py-6 overflow-hidden">
     <div class="flex flex-wrap">
       <div class="w-full lg:w-[80%] mx-4">
         <div class="relative flex flex-col min-w-0 break-words w-full mb-6 shadow-lg rounded-lg bg-blueGray-100 border-0">

@@ -1,26 +1,21 @@
-@extends('admin.partials.layout')
+@extends('layouts.admin')
 @section('title','Slides Page | Dashboard')
 @section('content')
 
-<div class="md:ml-64 ">
-@include('admin.partials.header', [
-      'linktext'      => 'Slides Page',
-      'route'        => 'admin.slides.index', 
-      'value'         => request('search'),
-      'searchColor'     => 'bg-blueGray-200',
-      'borderColor'     => 'border-blueGray-200',
-      'backgroundColor' => 'bg-gray-400'
-   ])
+<div class="pb-8">
+  <x-admin-header linktext="Slides Page" route="admin.slides.index" :value="request('search')">
+    <x-slot:filters>
+      <div class="flex justify-end">
+        @can('slide.create')
+          <button id="openSlideModel" class="text-center bg-slate-900 text-white py-2 px-5 rounded-xl text-sm font-bold capitalize">
+            create slide
+          </button>
+        @endcan
+      </div>
+    </x-slot:filters>
+  </x-admin-header>
 
-<div class="flex justify-end transform -translate-y-40">
-  @can('slide.create')
-  <button id="openSlideModel" class="text-center ml-0 mr-2 sm:ml-auto w-36 bg-gray-600 text-white py-2 px-5 rounded-lg font-bold capitalize mb-6">
-    create slide
-  </button>
-  @endcan
-</div>
-
-<div class="bg-white shadow rounded-xl overflow-hidden w-7xl mx-4 transform -translate-y-40">
+<div class="bg-white shadow rounded-xl overflow-hidden max-w-7xl mx-4 mt-6">
     <x-tables.table id="tableslides" :headers="['#','Image','Title','Description','Link','Status','Published By','Published At','Disabled By','Disabled At','Actions']" title="Slides Table">
        @forelse($slides as $slide)
          <tr>
@@ -88,33 +83,8 @@
           </td>
           
           <!-- Actions Column -->
-          <td class="text-white p-2">
-            <div class="flex gap-2 justify-start">
-              @can('slide.delete')
-              <form class="slidedelete" action="{{ route('admin.slides.destroy', $slide->id) }}" method="POST">
-                @csrf
-                @method('delete')
-                <button type="submit" class="text-red-500 rounded-lg p-2 cursor-pointer hover:text-red-300" 
-                        onclick="return confirm('Are you sure you want to delete this slide?')">
-                  <i class="fas fa-trash"></i>
-                </button>
-              </form>
-              @endcan
-                @can('slide.update')
-              <button 
-                  class="slideEdit text-gray-500 rounded-lg p-2 cursor-pointer hover:text-gray-300"
-                  data-slide="{{ json_encode([
-                           'id' => $slide->id,
-                           'image' => $slide->image,
-                           'title' => $slide->title,
-                           'description' => $slide->description,
-                           'link' => $slide->link,
-                           'status' => $slide->status,
-                       ]) }}">
-                  <i class="fas fa-edit"></i>
-                </button>
-            @endcan
-              </div>
+          <td class="p-2">
+            @include('admin.slides.partials.actions', ['slide' => $slide])
           </td>
         </tr>
         @empty
@@ -124,7 +94,7 @@
           </td>
         </tr>
        @endforelse
-       <div class="relative md:ml-64">
+       <div class="relative">
          {!! $slides->links() !!}
        </div>
     </x-tables.table>

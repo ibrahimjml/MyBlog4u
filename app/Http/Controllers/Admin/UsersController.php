@@ -27,6 +27,7 @@ class UsersController extends Controller
       'users'=>$users,
       'filter'=>$request->only(['search','blocked','sort','activate']),
       'activationCount' => $pendingActivations,
+      'stats' => $this->service->getStats(),
       'permissions' => Permission::all()->groupBy('module'),
       'roles'=>$roles
     ]);

@@ -1,10 +1,10 @@
-@extends('admin.partials.layout')
+@extends('layouts.admin')
   @push('vite')
     @vite(['resources/js/editor/tinymce.js', 'resources/js/post/tags.js'])
   @endpush
 @section('title', 'Featured | Dashboard')
 @section('content')
-  <div class="relative md:ml-64 bg-blueGray-50">
+  <div class="relative bg-blueGray-50">
     <form action="{{route('admin.posts.featured.create')}}" method="POST" enctype="multipart/form-data"
       data-editor-image-max-width="{{ \App\Helpers\EditorImageSettings::maxWidth() }}"
       data-editor-image-max-height="{{ \App\Helpers\EditorImageSettings::maxHeight() }}"

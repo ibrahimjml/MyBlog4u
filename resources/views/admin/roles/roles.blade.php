@@ -1,23 +1,19 @@
-@extends('admin.partials.layout')
+@extends('layouts.admin')
 @section('title','Tags Page | Dashboard')
 @section('content')
 
-<div class="md:ml-64 ">
-@include('admin.partials.header', [
-      'linktext'      => 'Manage Roles',
-      'route'        => 'admin.roles.index', 
-      'value'         => request('search'),
-      'searchColor'     => 'bg-blueGray-200',
-      'borderColor'     => 'border-blueGray-200',
-      'backgroundColor' => 'bg-gray-400'
-   ])
+<div class="pb-8">
+<x-admin-header linktext="Manage Roles" route="admin.roles.index" :value="request('search')">
+  <x-slot:filters>
+    <div class="flex justify-end">
+      @can('role.create')
+        <button id="openRoleModel" class="bg-slate-900 text-white py-2 px-5 rounded-xl text-sm font-bold capitalize">create role</button>
+      @endcan
+    </div>
+  </x-slot:filters>
+</x-admin-header>
 
-@can('role.create')
-<div class="flex justify-end transform -translate-y-40">
-  <button id="openRoleModel" class="text-center ml-0 mr-2 sm:ml-auto w-36   bg-gray-600  text-white py-2 px-5 rounded-lg font-bold capitalize mb-6" >create role</button>
-</div>
-@endcan
- <div class="bg-white shadow rounded-xl overflow-hidden max-w-7xl mx-4 transform -translate-y-40 ">
+ <div class="bg-white shadow rounded-xl overflow-hidden max-w-7xl mx-4 mt-6">
     <x-tables.table id="tableroles" :headers="['#','Roles','Permissions','CreatedAt','Actions']" title="Roles Table" >
         @foreach ( $roles as $role )
          <tr class="border border-b-blueGray-200 last:border-0">
@@ -46,34 +42,15 @@
        </td>
           
           <td class="p-2">{{$role->created_at}}</td>
-          <td  class=" text-white p-2">
-            <div class="flex gap-2 justify-start">
-              @can('role.delete')
-              <form class="rolesdelete" action="{{route('admin.roles.destroy',$role->id)}}"  method="POST">
-                @csrf
-                @method('delete')
-                <button type="submit" class="text-red-500 rounded-lg p-2 cursor-pointer hover:text-red-300">
-                  <i class="fas fa-trash"></i>
-                </button>
-              </form>
-              @endcan
-              @can('role.update')
-              <button class="roleedit text-gray-500 rounded-lg p-2 cursor-pointer hover:text-gray-300" 
-                      data-name="{{ $role->name }}"  
-                      data-id="{{ $role->id }}" 
-                      data-permissions='@json($role->permissions->pluck('id')->toArray())'>
-              <i class="fas fa-edit"></i>
-            </button>
-             @endcan
-            </div>
-          
+          <td class="p-2">
+            @include('admin.roles.partials.actions', ['role' => $role])
           </td>
         </tr>
       @endforeach
       </x-tables.table>
     </div>
   
-    <div class="relative md:ml-64 ">
+    <div class="relative">
  {!! $roles->links() !!} 
     </div>
     </div>

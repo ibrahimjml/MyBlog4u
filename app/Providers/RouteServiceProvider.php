@@ -45,6 +45,7 @@ class RouteServiceProvider extends ServiceProvider
                   require base_path('routes/admin/admin.php');
                   require base_path('routes/admin/ads-routes.php');
                   require base_path('routes/admin/categories-routes.php');
+                  require base_path('routes/admin/comments-routes.php');
                   require base_path('routes/admin/custom-pages-routes.php');
                   require base_path('routes/admin/google-analytics-routes.php');
                   require base_path('routes/admin/notifications-routes.php');

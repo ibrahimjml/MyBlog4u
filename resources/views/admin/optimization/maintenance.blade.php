@@ -1,12 +1,12 @@
-@extends('admin.partials.layout')
+@extends('layouts.admin')
 @section('title', 'Maintenance | Dashboard')
 
 @section('content')
-  @include('admin.partials.header', ['linktext' => 'Maintenance', 'route' => 'admin.optimize.maintenance', 'value' => request('search')])
+  <x-admin-header linktext="Maintenance" route="admin.optimize.maintenance" :value="request('search')" />
 
       
 
-  <div class="md:ml-64 w-full mx-auto transform -translate-y-48 px-4">
+  <div class="w-full mx-auto px-4 py-6">
     <div class="w-full lg:w-10/12 xl:w-9/12">
       <div class="relative flex flex-col min-w-0 break-words w-full mb-6 shadow-lg rounded-lg bg-white border-0">
         <div class="rounded-t bg-white px-6 py-6 border-b border-blueGray-100">

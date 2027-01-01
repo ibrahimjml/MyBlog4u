@@ -214,58 +214,34 @@
               Stats
             </a>
 
-            <div class="flex items-center gap-1.5">
-          
-          <button id="dropdownMenu-{{ $post->id }}" data-dropdown-toggle="dropdown-{{ $post->id }}" type="button"
-            aria-label="More actions"
-            class="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-background text-muted-foreground transition-colors hover:border-primary hover:text-primary">
-            <i class="fas fa-ellipsis-h text-xs" aria-hidden="true"></i>
-          </button>
+            <x-dropdown-actions>
+               <x-slot name="content">
+                   <x-dropdown-item :href="route('single.post', $post->slug)" icon="fa-eye"
+                       aria-label="View {{ $post->title }}">
+                       View post
+                   </x-dropdown-item>
 
-          <div id="dropdown-{{ $post->id }}"
-            class="z-10 hidden w-44 divide-y divide-border rounded-xl border border-border bg-card shadow-lg">
-            <ul class="py-1 text-sm text-card-foreground" aria-labelledby="dropdownMenu-{{ $post->id }}">
-             <li>
-              <a href="{{ route('single.post', $post->slug) }}" aria-label="View {{ $post->title }}"
-                 class="flex w-full items-center gap-3 px-4 py-2 text-left text-xs font-medium text-secondary-foreground transition-colors hover:bg-foreground/10">
-                <i class="fas fa-eye text-xs" aria-hidden="true"></i>
-                View post
-              </a></li>
-             <li>
-             <a href="{{ route('edit.post', $post->slug) }}" aria-label="Edit {{ $post->title }}"
-               class="flex w-full items-center gap-3 px-4 py-2 text-left text-xs font-medium text-blue-400 transition-colors hover:bg-blue-400/10">
-               <i class="fas fa-pen text-xs" aria-hidden="true"></i>
-               Edit post
-             </a></li>
-              @if($post->status->canToggle())
-              <li>
-                <form method="POST" action="{{ route('toggle.post.status', $post->slug) }}"
-                  onsubmit="return confirm('{{ $post->status->toggleLabel() }} this post?');">
-                  @csrf
-                  @method('PUT')
-                  <button type="submit"
-                    class="flex w-full items-center gap-3 px-4 py-2 text-left text-xs font-medium text-amber-400 transition-colors hover:bg-amber-400/10">
-                    <i class="fas {{ $post->status->toggleIcon() }} text-xs" aria-hidden="true"></i>
-                    {{ $post->status->toggleLabel() }}
-                  </button>
-                </form>
-              </li>
-              @endif
-              <li>
-                <form method="POST" action="{{ route('delete.post', $post->slug) }}"
-                  onsubmit="return confirm('Are you sure you want to delete this post?');">
-                  @csrf
-                  @method('DELETE')
-                  <button type="submit"
-                    class="flex w-full items-center gap-3 px-4 py-2 text-left text-xs font-medium text-destructive transition-colors hover:bg-destructive/10">
-                    <i class="fas fa-trash" aria-hidden="true"></i>
-                    Delete post
-                  </button>
-                </form>
-              </li>
-            </ul>
-          </div>
-        </div>
+                  <x-dropdown-item :href="route('edit.post', $post->slug)" icon="fa-pen" variant="info"
+                      aria-label="Edit {{ $post->title }}">
+                      Edit post
+                  </x-dropdown-item>
+
+                   @if ($post->status->canToggle())
+                       <x-dropdown-item 
+                            :action="route('toggle.post.status', $post->slug)" 
+                            method="PUT"
+                            :icon="$post->status->toggleIcon()" variant="warning"
+                            :confirm="$post->status->toggleLabel() . ' this post?'">
+                           {{ $post->status->toggleLabel() }}
+                       </x-dropdown-item>
+                   @endif
+
+                  <x-dropdown-item :action="route('delete.post', $post->slug)" method="DELETE"
+                      icon="fa-trash" variant="danger" confirm="Are you sure you want to delete this post?">
+                      Delete post
+                  </x-dropdown-item>
+             </x-slot>
+        </x-dropdown-actions>
           </div>
         </div>
       </article>

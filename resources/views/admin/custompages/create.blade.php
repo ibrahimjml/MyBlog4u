@@ -1,18 +1,11 @@
-@extends('admin.partials.layout')
+@extends('layouts.admin')
 @section('title', 'Create Custom Page | Dashboard')
 @section('content')
 
-<div class="md:ml-64">
-  @include('admin.partials.header', [
-    'linktext' => 'Create Custom Page',
-    'route' => 'admin.custom-pages.index',
-    'value' => request('search'),
-    'searchColor' => 'bg-blueGray-200',
-    'borderColor' => 'border-blueGray-200',
-    'backgroundColor' => 'bg-gray-400'
-  ])
+<div class="px-4 pb-8">
+  <x-admin-header linktext="Create Custom Page" route="admin.custom-pages.index" :value="request('search')" />
 
-  <div class="transform -translate-y-40 px-4">
+  <div class="px-4">
     <div class="w-full lg:w-8/12">
       <div class="relative flex flex-col min-w-0 break-words w-full mb-6 shadow rounded-lg bg-blueGray-100 border-0">
         <div class="rounded-t bg-white mb-0 px-6 py-6">

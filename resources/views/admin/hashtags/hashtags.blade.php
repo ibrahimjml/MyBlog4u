@@ -1,26 +1,19 @@
-@extends('admin.partials.layout')
+﻿@extends('layouts.admin')
 @section('title','Tags Page | Dashboard')
 @section('content')
 
-<div class="md:ml-64 ">
-@include('admin.partials.header', [
-        'linktext'     => 'Manage Tags', 
-        'route'        => 'admin.tags.index',
-        'value'         => request('search'),
-       'searchColor'      => 'bg-blueGray-200',
-       'borderColor'      => 'border-blueGray-200',
-       'backgroundColor'  => 'bg-gray-400'
-   ])
-{{-- sort by status --}}
-<div class="flex justify-between transform -translate-y-40 px-4">
-  <div class="flex gap-3 w-fit">
-    @include('admin.hashtags.partials.filter')
-  </div>
-  @can('tag.create')
-  <button id="openTagModel" class="text-center bg-gray-600  text-white w-40 h-10 rounded-lg font-bold capitalize ml-3 mb-6">create tag</button>
-  @endcan
-</div>
- <div class="bg-white shadow rounded-xl overflow-hidden max-w-7xl mx-4 transform -translate-y-40 ">
+<div class="pb-8">
+  <x-admin-header linktext="Manage Tags" route="admin.tags.index" :value="request('search')">
+    <x-slot:filters>
+      <div class="flex flex-wrap justify-between gap-3">
+        @include('admin.hashtags.partials.filter')
+        @can('tag.create')
+          <button id="openTagModel" class="text-center bg-slate-900 text-white h-10 px-5 rounded-xl text-sm font-bold capitalize">create tag</button>
+        @endcan
+      </div>
+    </x-slot:filters>
+  </x-admin-header>
+ <div class="bg-white shadow rounded-xl overflow-hidden max-w-7xl mx-4 mt-6">
     <x-tables.table id="tablehashtags" :headers="['#','Hashtag','Related Posts','Status','CreatedAt','UpdatedAt','Actions']" title="Hashtags Table" >
         @forelse ($hashtags as $hashtag)
         <tr>
@@ -43,37 +36,8 @@
           </td>
           <td class="p-2">{{$hashtag->created_at->diffForHumans()}}</td>
           <td class="p-2">{{$hashtag->updated_at->diffForHumans()}}</td>
-          <td  class=" text-white p-2">
-            <div class="flex gap-2 justify-start">
-            @can('tag.delete')
-              <form class="tagsdelete" action='{{route('admin.tags.delete',$hashtag->id)}}' method="POST">
-                @csrf
-                @method('delete')
-                <button type="submit" class="text-red-500 rounded-lg p-2 cursor-pointer hover:text-red-300">
-                  <i class="fas fa-trash"></i>
-                </button>
-              </form>
-              @endcan
-              @can('tag.update')
-              <button class="tagsedit text-gray-500 rounded-lg p-2 cursor-pointer hover:text-gray-300"
-                      data-name="{{ $hashtag->name }}"  
-                      data-id="{{ $hashtag->id }}"
-                      data-status="{{ $hashtag->status->value }}"
-                      >
-               <i class="fas fa-edit"></i>
-              </button>
-              @endcan
-              @can('tag.feature')
-              <form action="{{ route('admin.tags.feature', $hashtag->id) }}" method="POST" onsubmit="return confirm('Toggle featured status?');">
-              @csrf
-              @method('PUT')
-              <button type="submit" class="rounded-lg text-yellow-600 p-2 hover:text-yellow-400 transition-colors duration-100">
-                <i class="{{ $hashtag->is_featured ? 'fas' : 'far' }} fa-star"></i>
-              </button>
-              </form>
-              @endcan
-            </div>
-          
+          <td class="p-2">
+            @include('admin.hashtags.partials.actions', ['hashtag' => $hashtag])
           </td>
         </tr>
         @empty
@@ -141,6 +105,7 @@ const tags = document.querySelectorAll('.tagsdelete');
 @endpush
 @endsection
     
+
 
 
 

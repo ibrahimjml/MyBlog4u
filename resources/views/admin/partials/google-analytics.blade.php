@@ -1,200 +1,236 @@
-<div class="mt-8 w-[95%] mx-auto">
-  <div class="bg-white border border-gray-200 rounded-xl p-6">
+@php
+  $period = $analyticsPeriod ?? \App\Enums\Dashboard\AnalyticsPeriod::THIS_MONTH;
+  $periods = $analyticsPeriods ?? \App\Enums\Dashboard\AnalyticsPeriod::cases();
+  $siteAnalytics = $site_analytics ?? ['visitors' => 0, 'page_views' => 0, 'bounce_rate' => 0];
+@endphp
+
+<div class="mx-auto mt-8 w-[95%]">
+  <div class="rounded-xl border border-gray-200 bg-white p-4 sm:p-6">
     {{-- header --}}
-    <div class="flex items-start md:items-center justify-between mb-6 flex-col md:flex-row gap-2">
+    <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
       <div>
-        <p class="text-xl font-medium text-gray-900 m-0">Site analytics</p>
-        <p class="text-sm text-gray-500 mt-1">
-          Last 30 days · All traffic sources
+        <p class="m-0 text-xl font-medium text-gray-900">Site analytics</p>
+        <p class="mt-1 text-sm text-gray-500">
+          {{ $period->rangeLabel() }} · All traffic sources
         </p>
       </div>
-      <span class="text-xs px-3 py-1 rounded-md bg-blue-50 text-blue-700">
-        Google Analytics
-      </span>
+      <div class="flex flex-wrap items-center gap-2">
+        <form method="GET" action="{{ route('admin.panel') }}">
+          @if(request('year'))
+            <input type="hidden" name="year" value="{{ request('year') }}">
+          @endif
+          <label for="analytics_period" class="sr-only">Analytics period</label>
+          <select id="analytics_period" name="analytics_period" onchange="this.form.submit()"
+            class="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 focus:outline-none sm:w-auto">
+            @foreach($periods as $option)
+              <option value="{{ $option->value }}" @selected($period->value === $option->value)>
+                {{ $option->label() }}
+              </option>
+            @endforeach
+          </select>
+        </form>
+        <span class="whitespace-nowrap rounded-md bg-blue-50 px-3 py-1 text-xs text-blue-700">
+          Google Analytics
+        </span>
+      </div>
     </div>
+
     {{-- map --}}
-    <div id="visitors-map" class="h-[480px]"
+    <div id="visitors-map" class="h-[320px] sm:h-[400px] md:h-[480px]"
       data-countries="{{ json_encode($visitors_by_country ?? []) }}"></div>
 
     <div class="mt-6 border-t border-gray-100 pt-4">
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {{-- Visitors --}}
-        <div class="bg-gray-50 rounded-lg p-5 border border-gray-200">
-          <div class="flex items-center gap-2 text-gray-500 text-sm mb-2">
-            <span class="p-2 w-10 text-center rounded-md text-white" style="background-color: #3cf461;">
+        <div class="rounded-lg border border-gray-200 bg-gray-50 p-4 sm:p-5">
+          <div class="mb-2 flex items-center gap-2 text-sm text-gray-500">
+            <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-white"
+              style="background-color: #3cf461;">
               <i class="fas fa-users"></i>
             </span>
-            <span class="font-bold tracking-[0.2em]">Visitors</span>
+            <span class="text-xs font-bold tracking-wide sm:text-sm sm:tracking-[0.2em]">Visitors</span>
           </div>
 
-          <p class="text-3xl font-semibold text-gray-900">
-            {{ number_format($site_analytics['visitors']) }}
+          <p class="text-2xl font-semibold text-gray-900 sm:text-3xl" data-countup="{{ $siteAnalytics['visitors'] }}">
+            {{ number_format($siteAnalytics['visitors']) }}
           </p>
 
-          <p class="text-xs text-gray-400 mt-1">unique users</p>
+          <p class="mt-1 text-xs text-gray-400">unique users</p>
         </div>
+
         {{-- Page views --}}
-        <div class="bg-gray-50 rounded-lg p-5 border border-gray-200">
-          <div class="flex items-center gap-2 text-gray-500 text-sm mb-2">
-            <span class="p-2 w-10 text-center rounded-md text-white" style="background-color: #9743e6;">
+        <div class="rounded-lg border border-gray-200 bg-gray-50 p-4 sm:p-5">
+          <div class="mb-2 flex items-center gap-2 text-sm text-gray-500">
+            <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-white"
+              style="background-color: #9743e6;">
               <i class="fas fa-signal"></i>
             </span>
-            <span class="font-bold tracking-[0.2em]">Page views</span>
+            <span class="text-xs font-bold tracking-wide sm:text-sm sm:tracking-[0.2em]">Page views</span>
           </div>
 
-          <p class="text-3xl font-semibold text-gray-900">
-            {{ number_format($site_analytics['page_views']) }}
+          <p class="text-2xl font-semibold text-gray-900 sm:text-3xl" data-countup="{{ $siteAnalytics['page_views'] }}">
+            {{ number_format($siteAnalytics['page_views']) }}
           </p>
 
-          <p class="text-xs text-gray-400 mt-1">total impressions</p>
+          <p class="mt-1 text-xs text-gray-400">total impressions</p>
         </div>
+
         {{-- Bounce rate --}}
-        <div class="bg-gray-50 rounded-lg p-5 border border-gray-200">
-          <div class="flex items-center gap-2 text-gray-500 text-sm mb-2">
-            <span class="p-2 w-10 text-center rounded-md text-white" style="background-color: #f1e830;">
+        <div class="rounded-lg border border-gray-200 bg-gray-50 p-4 sm:p-5">
+          <div class="mb-2 flex items-center gap-2 text-sm text-gray-500">
+            <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-white"
+              style="background-color: #f59e0b;">
               <i class="fas fa-bolt"></i>
             </span>
-            <span class="font-bold tracking-[0.2em]">Bounce rate</span>
+            <span class="text-xs font-bold tracking-wide sm:text-sm sm:tracking-[0.2em]">Bounce rate</span>
           </div>
 
-          <p class="text-3xl font-semibold text-gray-900">
-            {{ $site_analytics['bounce_rate'] }}
+          <p class="text-2xl font-semibold text-gray-900 sm:text-3xl">
+            <span data-countup="{{ $siteAnalytics['bounce_rate'] }}" data-countup-decimals="2">{{ $siteAnalytics['bounce_rate'] }}</span>
             <span class="text-lg font-normal">%</span>
           </p>
 
-          <p class="text-xs text-gray-400 mt-1">single-page sessions</p>
+          <p class="mt-1 text-xs text-gray-400">single-page sessions</p>
         </div>
       </div>
-
     </div>
   </div>
 </div>
-<div class="w-[95%] mx-auto grid grid-cols-1 md:grid-cols-2 gap-2">
+
+<div class="mx-auto grid w-[95%] grid-cols-1 gap-4 md:grid-cols-2">
   {{-- most visited pages --}}
   <div class="mt-8">
-    <div class="bg-white border border-gray-200 rounded-xl p-8">
-
-      <div class="flex items-center justify-between mb-6">
+    <div class="rounded-xl border border-gray-200 bg-white p-4 sm:p-8">
+      <div class="mb-6 flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <p class="text-xl font-medium m-0">Most visited pages</p>
-          <p class="text-sm text-gray-500 mt-1 mb-0">Last 30 days</p>
+          <p class="m-0 text-xl font-medium">Most visited pages</p>
+          <p class="mb-0 mt-1 text-sm text-gray-500">{{ $period->label() }}</p>
         </div>
-        <span class="text-xs px-3 py-1 rounded-md bg-blue-50 text-blue-700">
+        <span class="w-fit whitespace-nowrap rounded-md bg-blue-50 px-3 py-1 text-xs text-blue-700">
           Google Analytics
         </span>
       </div>
 
-      <table class="w-full text-sm">
-        <thead>
-          <tr class="border-b border-gray-100">
-            <th class="text-left px-3 py-2 text-gray-500 font-medium w-8">#</th>
-            <th class="text-left px-3 py-2 text-gray-500 font-medium">Page</th>
-            <th class="text-right px-3 py-2 text-gray-500 font-medium">Views</th>
-          </tr>
-        </thead>
-        <tbody>
-          @foreach($most_visited_pages as $i => $page)
-            <tr class="border-b border-gray-50 hover:bg-gray-50 transition-colors">
-              <td class="px-3 py-3 text-gray-400">{{ $i + 1 }}</td>
-              <td class="px-3 py-3">
-                <p class="m-0 font-medium text-gray-900">{{ $page['title'] }}</p>
-                <a href="https://{{ $page['url'] }}" target="_blank"
-                  class="text-xs text-blue-400 hover:text-blue-600 transition-colors mt-0.5 block truncate max-w-xs">
-                  {{ $page['url'] }}
-                </a>
-              </td>
-              <td class="px-3 py-3 text-right font-medium text-gray-900">
-                {{ number_format($page['page_views']) }}
-              </td>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="border-b border-gray-100">
+              <th class="w-8 px-2 py-2 text-left font-medium text-gray-500 sm:px-3">#</th>
+              <th class="px-2 py-2 text-left font-medium text-gray-500 sm:px-3">Page</th>
+              <th class="px-2 py-2 text-right font-medium text-gray-500 sm:px-3">Views</th>
             </tr>
-          @endforeach
-        </tbody>
-      </table>
-
+          </thead>
+          <tbody>
+            @forelse($most_visited_pages ?? [] as $i => $page)
+              <tr class="border-b border-gray-50 transition-colors hover:bg-gray-50">
+                <td class="px-2 py-3 text-gray-400 sm:px-3">{{ $i + 1 }}</td>
+                <td class="px-2 py-3 sm:px-3">
+                  <p class="m-0 font-medium text-gray-900">{{ $page['title'] }}</p>
+                  <a href="https://{{ $page['url'] }}" target="_blank"
+                    class="mt-0.5 block max-w-[180px] truncate text-xs text-blue-400 transition-colors hover:text-blue-600 sm:max-w-xs">
+                    {{ $page['url'] }}
+                  </a>
+                </td>
+                <td class="px-2 py-3 text-right font-medium text-gray-900 sm:px-3">
+                  {{ number_format($page['page_views']) }}
+                </td>
+              </tr>
+            @empty
+              <tr>
+                <td colspan="3" class="px-3 py-6 text-center text-gray-400">No page data yet</td>
+              </tr>
+            @endforelse
+          </tbody>
+        </table>
+      </div>
     </div>
   </div>
+
   {{-- Top browsers --}}
   <div class="mt-8">
-    <div class="bg-white border border-gray-200 rounded-xl p-8">
-
-      <div class="flex items-center justify-between mb-6">
+    <div class="rounded-xl border border-gray-200 bg-white p-4 sm:p-8">
+      <div class="mb-6 flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <p class="text-xl font-medium m-0">Top Browsers</p>
-          <p class="text-sm text-gray-500 mt-1 mb-0">Last 30 days</p>
+          <p class="m-0 text-xl font-medium">Top Browsers</p>
+          <p class="mb-0 mt-1 text-sm text-gray-500">{{ $period->label() }}</p>
         </div>
-        <span class="text-xs px-3 py-1 rounded-md bg-blue-50 text-blue-700">
+        <span class="w-fit whitespace-nowrap rounded-md bg-blue-50 px-3 py-1 text-xs text-blue-700">
           Google Analytics
         </span>
       </div>
 
-      <table class="w-full text-sm">
-        <thead>
-          <tr class="border-b border-gray-100">
-            <th class="text-left px-3 py-2 text-gray-500 font-medium w-8">#</th>
-            <th class="text-left px-3 py-2 text-gray-500 font-medium">Browsers</th>
-            <th class="text-right px-3 py-2 text-gray-500 font-medium">Views</th>
-          </tr>
-        </thead>
-        <tbody>
-          @foreach($top_browsers as $browser)
-            <tr class="border-b border-gray-50 hover:bg-gray-50 transition-colors">
-              <td class="px-3 py-3 text-gray-400">{{ $loop->iteration }}</td>
-              <td class="px-3 py-3">
-                <p class="m-0 font-medium text-gray-900">{{ $browser['browser'] }}</p>
-              </td>
-              <td class="px-3 py-3 text-right font-medium text-gray-900">
-                {{ number_format($browser['page_views']) }}
-              </td>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="border-b border-gray-100">
+              <th class="w-8 px-2 py-2 text-left font-medium text-gray-500 sm:px-3">#</th>
+              <th class="px-2 py-2 text-left font-medium text-gray-500 sm:px-3">Browsers</th>
+              <th class="px-2 py-2 text-right font-medium text-gray-500 sm:px-3">Views</th>
             </tr>
-          @endforeach
-        </tbody>
-      </table>
-
+          </thead>
+          <tbody>
+            @forelse($top_browsers ?? [] as $browser)
+              <tr class="border-b border-gray-50 transition-colors hover:bg-gray-50">
+                <td class="px-2 py-3 text-gray-400 sm:px-3">{{ $loop->iteration }}</td>
+                <td class="px-2 py-3 sm:px-3">
+                  <p class="m-0 font-medium text-gray-900">{{ $browser['browser'] }}</p>
+                </td>
+                <td class="px-2 py-3 text-right font-medium text-gray-900 sm:px-3">
+                  {{ number_format($browser['page_views']) }}
+                </td>
+              </tr>
+            @empty
+              <tr>
+                <td colspan="3" class="px-3 py-6 text-center text-gray-400">No browser data yet</td>
+              </tr>
+            @endforelse
+          </tbody>
+        </table>
+      </div>
     </div>
   </div>
 </div>
-{{-- Top referrers --}}
-<div class="mt-8 w-[95%] mx-auto">
-  <div class="bg-white border border-gray-200 rounded-xl p-8">
 
-    <div class="flex items-center justify-between mb-6">
+{{-- Top referrers --}}
+<div class="mx-auto mt-8 w-[95%]">
+  <div class="rounded-xl border border-gray-200 bg-white p-4 sm:p-8">
+    <div class="mb-6 flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
       <div>
-        <p class="text-xl font-medium m-0">Top traffic sources</p>
-        <p class="text-sm text-gray-500 mt-1 mb-0">Last 30 days</p>
+        <p class="m-0 text-xl font-medium">Top traffic sources</p>
+        <p class="mb-0 mt-1 text-sm text-gray-500">{{ $period->label() }}</p>
       </div>
-      <span class="text-xs px-3 py-1 rounded-md bg-blue-50 text-blue-700">
+      <span class="w-fit whitespace-nowrap rounded-md bg-blue-50 px-3 py-1 text-xs text-blue-700">
         Google Analytics
       </span>
     </div>
 
-    <table class="w-full text-sm">
-      <thead>
-        <tr class="border-b border-gray-100">
-          <th class="text-left px-3 py-2 text-gray-500 font-medium w-8">#</th>
-          <th class="text-left px-3 py-2 text-gray-500 font-medium">Source</th>
-          <th class="text-right px-3 py-2 text-gray-500 font-medium">Views</th>
-        </tr>
-      </thead>
-      <tbody>
-        @forelse($top_referrers as $i => $ref)
-          <tr class="border-b border-gray-50 hover:bg-gray-50 transition-colors">
-            <td class="px-3 py-3 text-gray-400">{{ $i + 1 }}</td>
-            <td class="px-3 py-3 font-medium text-gray-900 capitalize">
-              {{ $ref['source'] === '(direct)' ? 'Direct' : $ref['source'] }}
-            </td>
-
-            <td class="px-3 py-3 text-right font-medium text-gray-900">
-              {{ number_format($ref['page_views']) }}
-            </td>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="border-b border-gray-100">
+            <th class="w-8 px-2 py-2 text-left font-medium text-gray-500 sm:px-3">#</th>
+            <th class="px-2 py-2 text-left font-medium text-gray-500 sm:px-3">Source</th>
+            <th class="px-2 py-2 text-right font-medium text-gray-500 sm:px-3">Views</th>
           </tr>
-        @empty
-          <tr>
-            <td colspan="4" class="px-3 py-6 text-center text-gray-400">No referrer data yet</td>
-          </tr>
-        @endforelse
-      </tbody>
-    </table>
-
+        </thead>
+        <tbody>
+          @forelse($top_referrers ?? [] as $i => $ref)
+            <tr class="border-b border-gray-50 transition-colors hover:bg-gray-50">
+              <td class="px-2 py-3 text-gray-400 sm:px-3">{{ $i + 1 }}</td>
+              <td class="px-2 py-3 font-medium capitalize text-gray-900 sm:px-3">
+                {{ $ref['source'] === '(direct)' ? 'Direct' : $ref['source'] }}
+              </td>
+              <td class="px-2 py-3 text-right font-medium text-gray-900 sm:px-3">
+                {{ number_format($ref['page_views']) }}
+              </td>
+            </tr>
+          @empty
+            <tr>
+              <td colspan="3" class="px-3 py-6 text-center text-gray-400">No referrer data yet</td>
+            </tr>
+          @endforelse
+        </tbody>
+      </table>
+    </div>
   </div>
 </div>

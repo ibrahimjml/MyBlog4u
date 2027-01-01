@@ -117,6 +117,11 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasMany(ActiveSession::class);
     }
 
+    public function latestActiveSession(): HasOne
+    {
+        return $this->hasOne(ActiveSession::class)->latestOfMany('last_active_at');
+    }
+
     public function likes()
     {
         return $this->hasMany(Like::class);

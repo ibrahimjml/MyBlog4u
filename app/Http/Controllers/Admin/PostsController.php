@@ -30,6 +30,7 @@ class PostsController extends Controller
 
         return view('admin.posts.posts', [
             'posts' => $posts,
+            'stats' => $this->getService->getStats(),
             'filter' => $request->only('search', 'sort', 'featured'),
         ]);
     }

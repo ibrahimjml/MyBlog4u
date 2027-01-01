@@ -1,8 +1,8 @@
-@extends('admin.partials.layout')
+@extends('layouts.admin')
 @section('title','Notifications | Dashboard')
 @section('content')
 {{-- Notifications section --}}
-  <div class="relative md:ml-64 bg-blueGray-50">
+  <div class="relative bg-blueGray-50 px-4 pb-8">
 
   <div class="flex gap-1 border-b-2 justify-between border-gray-600 w-full py-2 items-center">
   <div class="flex items-center gap-2">

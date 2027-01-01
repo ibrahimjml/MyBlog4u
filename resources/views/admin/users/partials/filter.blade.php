@@ -28,13 +28,7 @@
         onchange="this.form.submit()">
           <label class="text-blueGray-500 font-semibold" for="blocked">Blocked</label>
 </x-forms.filter-form>
-<!-- Activation -->
-<x-forms.filter-form exclude="activate" class="gap-3 bg-blueGray-200 rounded-md p-2 h-10 flex items-center">
-      <input type="checkbox" id="activate" name="activate" value="1"
-        {{ request('activate') ? 'checked' : '' }}
-        onchange="this.form.submit()">
-          <label class="text-blueGray-500 font-semibold" for="activate">Require Activation <b class="text-gray-800/70">({{ $activationCount }})</b></label>
-</x-forms.filter-form>
+
   <!-- Clear Filters  -->
     @if(request()->anyFilled(['search', 'sort', 'blocked','activate']))
       <a href="{{ url()->current() }}" 
